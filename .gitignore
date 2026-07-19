@@ -1,0 +1,50 @@
+# ── Dependencies ──
+node_modules/
+vendor/
+
+# ── Environment files ──
+.env
+.env.backup
+.env.production
+
+# ── Build output ──
+frontend/dist/
+public/build/
+public/hot
+public/storage
+
+# ── Laravel ──
+backend/storage/*.key
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/logs/*
+backend/bootstrap/cache/*
+!backend/storage/framework/cache/.gitkeep
+!backend/storage/framework/sessions/.gitkeep
+!backend/storage/framework/views/.gitkeep
+!backend/storage/logs/.gitkeep
+!backend/bootstrap/cache/.gitkeep
+
+# ── IDE & OS ──
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Debug & logs ──
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# ── Testing ──
+coverage/
+.phpunit.result.cache
+
+# ── Misc ──
+.agents/

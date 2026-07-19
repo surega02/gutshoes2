@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GutShoes | High-Velocity Authenticity</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;family=Hanken+Grotesk:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;family=Sora:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "outline-variant": "#c7c5d0",
+                "on-secondary": "#ffffff",
+                "on-error": "#ffffff",
+                "on-error-container": "#93000a",
+                "inverse-primary": "#bdc2ff",
+                "tertiary-fixed-dim": "#4cd7f6",
+                "on-secondary-container": "#fffbff",
+                "on-surface-variant": "#46464f",
+                "surface-container-lowest": "#ffffff",
+                "tertiary-container": "#4cd7f6",
+                "surface-container-low": "#f2f3ff",
+                "on-secondary-fixed": "#07006c",
+                "surface-dim": "#d2d9f4",
+                "outline": "#777680",
+                "secondary-container": "#6063ee",
+                "on-primary-fixed": "#101549",
+                "secondary": "#4648d4",
+                "on-tertiary": "#ffffff",
+                "surface-tint": "#555a90",
+                "primary-fixed-dim": "#bdc2ff",
+                "surface-container": "#eaedff",
+                "primary": "#555a90",
+                "background": "#faf8ff",
+                "on-primary-container": "#494e83",
+                "surface-container-high": "#e2e7ff",
+                "secondary-fixed": "#e1e0ff",
+                "on-tertiary-fixed-variant": "#004e5c",
+                "surface-variant": "#dae2fd",
+                "inverse-surface": "#283044",
+                "surface": "#faf8ff",
+                "on-secondary-fixed-variant": "#2f2ebe",
+                "tertiary-fixed": "#acedff",
+                "surface-bright": "#faf8ff",
+                "error": "#ba1a1a",
+                "on-primary-fixed-variant": "#3d4276",
+                "primary-container": "#bdc2ff",
+                "on-primary": "#ffffff",
+                "primary-fixed": "#dfe0ff",
+                "on-tertiary-fixed": "#001f26",
+                "surface-container-highest": "#dae2fd",
+                "on-tertiary-container": "#005b6b",
+                "secondary-fixed-dim": "#c0c1ff",
+                "on-background": "#131b2e",
+                "on-surface": "#131b2e",
+                "inverse-on-surface": "#eef0ff",
+                "tertiary": "#00687a",
+                "error-container": "#ffdad6"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "margin-desktop": "64px",
+                "margin-mobile": "16px",
+                "gutter": "24px",
+                "unit": "4px",
+                "md": "16px",
+                "xl": "48px",
+                "sm": "8px",
+                "xs": "4px",
+                "lg": "24px"
+            },
+            "fontFamily": {
+                "headline-md": ["Sora"],
+                "display-lg": ["Sora"],
+                "body-lg": ["Hanken Grotesk"],
+                "display-lg-mobile": ["Sora"],
+                "body-md": ["Hanken Grotesk"],
+                "label-sm": ["JetBrains Mono"]
+            },
+            "fontSize": {
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "display-lg-mobile": ["36px", {"lineHeight": "42px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "label-sm": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #BDC2FF; /* Base Layer defined in Style Guidance */
+            scroll-behavior: smooth;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .text-glow {
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface selection:bg-secondary/30">
+<!-- TopNavBar -->
+<nav class="fixed top-0 w-full z-50 bg-white/50 dark:bg-surface-container/50 backdrop-blur-xl border-b border-white/20 dark:border-on-surface/5 shadow-sm h-20">
+<div class="flex justify-between items-center px-margin-desktop h-full w-full mx-auto">
+<div class="font-display-lg text-display-lg-mobile md:text-display-lg tracking-tighter text-secondary dark:text-secondary-fixed">
+                GutShoes
+            </div>
+<div class="hidden md:flex items-center gap-lg">
+<a class="font-headline-md text-headline-md text-secondary dark:text-secondary-fixed border-b-2 border-secondary transition-colors duration-200" href="#">Shop</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-secondary transition-colors duration-200" href="#">Drops</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-secondary transition-colors duration-200" href="#">Market</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-secondary transition-colors duration-200" href="#">Authenticity</a>
+</div>
+<div class="flex items-center gap-md">
+<button class="active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-secondary text-2xl">shopping_cart</span>
+</button>
+<button class="active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-secondary text-2xl">person</span>
+</button>
+</div>
+</div>
+</nav>
+<!-- Hero Section -->
+<section class="relative pt-32 pb-xl px-margin-mobile md:px-margin-desktop overflow-hidden min-h-[921px] flex flex-col justify-center">
+<!-- Background Animation -->
+
+<div class="relative z-10 max-w-4xl">
+<div class="inline-flex items-center gap-xs px-sm py-xs glass-panel rounded-full mb-md">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-widest">Live Drops: Nike x Tiffany Air Force 1</span>
+</div>
+<h1 class="font-display-lg text-[64px] md:text-[110px] leading-[0.9] text-on-background mb-lg text-glow">
+                LEVEL UP YOUR GRAILS
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mb-xl">
+                Experience the next generation of sneaker commerce. Fast-velocity drops, titanium-grade authenticity, and a global marketplace built for true enthusiasts.
+            </p>
+<div class="flex flex-col sm:flex-row gap-md">
+<button class="bg-secondary text-on-secondary px-xl py-lg rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-sm shadow-[0_16px_32px_rgba(99,102,241,0.3)] hover:scale-[1.02] active:scale-95 transition-all">
+                    SHOP NEW DROPS
+                    <span class="material-symbols-outlined">bolt</span>
+</button>
+<button class="glass-panel text-on-surface px-xl py-lg rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-sm border border-white/40 hover:bg-white/60 transition-all">
+                    VIEW MARKET
+                    <span class="material-symbols-outlined">trending_up</span>
+</button>
+</div>
+</div>
+<!-- Float-around sneaker decorative element -->
+<div class="hidden lg:block absolute right-[-5%] top-[20%] w-[600px] h-[600px] pointer-events-none rotate-[-15deg] transition-transform hover:rotate-0 duration-[2s]">
+<img class="w-full h-full object-contain" data-alt="A high-end, premium limited edition sneaker floating in a zero-gravity environment with soft lavender studio lighting. The shoe features intricate textures of suede and mesh, with cyan and indigo accents that match the Electric Velocity brand identity. Crystal-clear glass shards and subtle light trails encircle the product to emphasize speed and high-tech authenticity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo85Na7Vs-fEEMwcgPOtQ9kRIkPa3dPKUPO_Die2-kQE9mx6UXtYXa7-wo4BSL3XxmTsNnnIi6SIx3Uo5xzZHYBKzArtUMrDsXtub_rW8rJz5_oFjtR3j02Bj4aueQ6C8FbOS579L3TVR5mFPLCgiAXm0XPDQ-Yhh-Jw-HsTzM13kbJyM1AkaIL6NsmxswcfZlxxdC5UfSNtq6mIvm-HOC_VIjh_6SR6L80oU09FKnaeeSkHAIMvBFrYyROhFF9GHDAqLXR4KHvao"/>
+</div>
+</section>
+<!-- Trending Brands Section (Bento Inspired) -->
+<section class="py-xl px-margin-mobile md:px-margin-desktop">
+<div class="flex items-end justify-between mb-xl">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest block mb-xs">Curation</span>
+<h2 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Trending Brands</h2>
+</div>
+<button class="hidden md:flex items-center gap-xs font-headline-md text-secondary border-b-2 border-secondary/20 hover:border-secondary transition-all pb-1">
+                Explore All Brands <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-gutter h-[400px] md:h-[500px]">
+<div class="col-span-2 md:col-span-2 row-span-1 glass-panel rounded-xl overflow-hidden group relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Close up of a luxury streetwear designer brand logo on high-quality fabric, set against a futuristic studio backdrop with neon indigo lighting. The mood is premium and exclusive, reflecting a high-fashion aesthetic with clean lines and high-contrast shadows." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCamh0ZIyda9OiyErFle3wqNK2XyvLYH7-2JB07KfbTiH9iTZ-MSuc4q8ViNytO8-X7MIOpfuXX-nI-z4zVZG-xN3i3A8GepIiZAtd9Rqe3kQRkc2ZPftYRIot3S3BpiElXrV1Et6TbZxe_KgV05FnVzBXOBzS30Jdw7LxWe04dLmR1RJcSY4K-f8EDSEL2nGoQWlNZbkagFYsenvOyGyw9h-YW8l9pTxqPEA-nYu2rqk9vpXza7cQCr4Ii-LzcyYu-3124ndY1QIs')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-secondary/80 to-transparent flex flex-col justify-end p-lg">
+<span class="font-display-lg text-white">NIKE</span>
+<span class="font-label-sm text-white/80">98.2k Products Found</span>
+</div>
+</div>
+<div class="col-span-1 md:col-span-1 glass-panel rounded-xl overflow-hidden group relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="Abstract lifestyle shot of Adidas Yeezy sneakers in a light-drenched lavender room. The lighting is soft and airy, emphasizing the organic shapes of the footwear. Minimalist glass pedestals and futuristic architectural elements are visible in the background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCST2d1syskGaGfTdrU9KTl8eOIw9PZX8mHo0xXKCwX3bF_sfjLehSMYdCcsOARy-ud29dys6RMTxlM1RY_-rV_pbXgQyuFzAduxbuVVEvgiKbBPI51VFkm1a_51p-7TnD5Xuf5G3JjJrpXF2xfx8Xfmku9PTDY_dElt4uV7zXjRBe1GGsJC6lbIaopWCWOEkll0vyCROioiMW0rbZ0ENN592MraV2EWe0ylTwmrBiKRlEVStb7QV3ncM7SxueK7l9UpvHAYPwllXA')"></div>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex flex-col justify-end p-lg">
+<span class="font-headline-md text-white">ADIDAS</span>
+</div>
+</div>
+<div class="col-span-1 md:col-span-1 glass-panel rounded-xl overflow-hidden group relative">
+<div class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-110" data-alt="A clean, minimalist studio shot of a New Balance sneaker on a textured stone surface. The lighting uses high-key tones with soft cyan accents. The scene communicates technical precision and everyday luxury, matching the brand's premium utility focus." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAvvzzWU4Zfr__qpHRwDLK-I4h9xsU7tIS-DDSeZL2OfG6SgcJ4WK0WWkFozSWrKJqF663pWy6M2-oHDUA13l2OGIV7fKGZ3QFs8NpAhFGkZIntJVlkHaq3ZtDynZV6D_pvOOgzsSquk2kYjTx9DWBIRcA2_uH3Jslle8fiLdQAVw6cIsujOCEq_SqE2hTWplH8Xne4JTpLoHoUXuwizPITydTcKIZpsdQyIVw3w_DUl3AWO583nWxihKc3S9yaRrvYfmLTMjW-c-8')"></div>
+<div class="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors flex flex-col justify-end p-lg">
+<span class="font-headline-md text-white">NEW BALANCE</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Recently Verified Grid -->
+<section class="py-xl bg-surface-container-low/50 backdrop-blur-md">
+<div class="px-margin-mobile md:px-margin-desktop">
+<div class="flex flex-col md:flex-row md:items-center justify-between mb-xl gap-md">
+<div>
+<h2 class="font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Recently Verified</h2>
+<p class="font-body-md text-on-surface-variant mt-xs">Authenticated in-hand by our expert curators within the last hour.</p>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-on-surface-variant">Sort by:</span>
+<div class="px-md py-sm glass-panel rounded-lg flex items-center gap-xs cursor-pointer">
+<span class="font-body-md">Newest First</span>
+<span class="material-symbols-outlined text-sm">expand_more</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Product Card 1 -->
+<div class="glass-panel p-md rounded-xl group hover:shadow-xl transition-all">
+<div class="relative aspect-square rounded-lg bg-surface mb-md overflow-hidden flex items-center justify-center p-lg">
+<img class="w-full h-full object-contain group-hover:scale-110 transition-transform" data-alt="A studio product shot of the Jordan 1 Retro High OG 'Lost and Found'. The sneaker is positioned at a three-quarter angle, highlighting its distressed leather texture and classic Chicago colorway. The lighting is crisp with soft blue rim light, creating a high-energy premium feel against a clean white background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBHndt2UkrfaKXTGZndrbEofop_xU2IzOF-a9DxgBUEIdhsqNsn08xx5dncUp5G7qSVeXfLCV8pYmfeqY7cmLoAgtJI07JGclYOiTMW6f7b9n6JC1_pBzT7nFoPZwM3IInbBOBJI3sYLvtMkUttZtBMCZLV4fbIWXeRtKLXbAzcbzBeXvfrTt_vKw5DXQb3B2iWdflUTGirTu0r-nsApy1tYsIS39bAJyuifXyVHrgeUI4pedLUrnxwHp8L1LHNM-U3GvBeMQI4mWs"/>
+<div class="absolute top-sm left-sm bg-tertiary-container/90 text-on-tertiary-container px-sm py-xs rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-[10px]">VERIFIED</span>
+</div>
+<button class="absolute bottom-sm right-sm w-10 h-10 bg-white rounded-full flex items-center justify-center text-secondary opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+<span class="material-symbols-outlined">add_shopping_cart</span>
+</button>
+</div>
+<div class="flex justify-between items-start mb-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface">Jordan 1 High</h3>
+<span class="font-headline-md text-secondary">$420</span>
+</div>
+<p class="font-body-md text-on-surface-variant">Chicago Lost and Found</p>
+<div class="mt-md flex items-center justify-between border-t border-on-surface/5 pt-md">
+<span class="font-label-sm text-label-sm text-tertiary">14 Bids active</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">New In Box</span>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="glass-panel p-md rounded-xl group hover:shadow-xl transition-all">
+<div class="relative aspect-square rounded-lg bg-surface mb-md overflow-hidden flex items-center justify-center p-lg">
+<img class="w-full h-full object-contain group-hover:scale-110 transition-transform" data-alt="Detailed product photography of the Travis Scott x Air Jordan 1 Low 'Reverse Mocha'. The sneaker shows the iconic oversized reverse swoosh and premium brown suede panels. The lighting is warm and golden, contrasted with a lavender-blue studio floor to create a sophisticated, high-energy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBs-zz6NbyvsKhaST4W8vNdzInhWaVyVQwKdsLW3Zqh3Qsq_BNAjtZTNegdRo9uzcCodvM0thH8sKiqu0CSR7NYF2kSYeOqwSgqwwPIExi2mu801s0Io4nblk2YPc_mXe2lNFrMFLTd1sD_ZuHTm1492y9kPEqdtMIWUcrcPgkL_xSQqxyyepIZLhLnahho5uBwOlIoTjwGg5k-8BddXM-aJSYuQVBRlaTP_0qdhyKU08FOXPBbXl3WOFdK4W96T4bvA_4ejT18vE"/>
+<div class="absolute top-sm left-sm bg-tertiary-container/90 text-on-tertiary-container px-sm py-xs rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-[10px]">VERIFIED</span>
+</div>
+<button class="absolute bottom-sm right-sm w-10 h-10 bg-white rounded-full flex items-center justify-center text-secondary opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+<span class="material-symbols-outlined">add_shopping_cart</span>
+</button>
+</div>
+<div class="flex justify-between items-start mb-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface">Travis Scott Low</h3>
+<span class="font-headline-md text-secondary">$1,150</span>
+</div>
+<p class="font-body-md text-on-surface-variant">Reverse Mocha</p>
+<div class="mt-md flex items-center justify-between border-t border-on-surface/5 pt-md">
+<span class="font-label-sm text-label-sm text-tertiary">38 Bids active</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">New In Box</span>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="glass-panel p-md rounded-xl group hover:shadow-xl transition-all">
+<div class="relative aspect-square rounded-lg bg-surface mb-md overflow-hidden flex items-center justify-center p-lg">
+<img class="w-full h-full object-contain group-hover:scale-110 transition-transform" data-alt="Creative studio shot of the Nike Dunk Low 'Panda' in a minimalist environment. The black and white sneaker is contrasted against a vibrant cyan light glow. The image uses sharp focus and macro details to highlight the leather quality and stitching precision. The vibe is modern, clean, and highly technological." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIcsZTKn6Rcl9NEMcS83-QVZe1fmjLLfBL5lgOKhCx0MpjH-pzArS1hTXetrSvchpcfc2qdf-5YCgEI-jkC_rjmF6o7Bod5kb9HReFL9gJOTIZFqCUker7W0diHzQxpTS2Ua9wL_fqzfPZSwHk_669yw9BCu9XAtEiyUoKeucJCVtRWXQh1B_HjVvpuj-V6p3R06v15iqGSU1LxDp8ZXaqvRUqYW5ERc6m94Gv3AiQ_cTmURinmuOhdl8ml3DQB0t9CTt1OUWsLpo"/>
+<div class="absolute top-sm left-sm bg-tertiary-container/90 text-on-tertiary-container px-sm py-xs rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-[10px]">VERIFIED</span>
+</div>
+<button class="absolute bottom-sm right-sm w-10 h-10 bg-white rounded-full flex items-center justify-center text-secondary opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+<span class="material-symbols-outlined">add_shopping_cart</span>
+</button>
+</div>
+<div class="flex justify-between items-start mb-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface">Nike Dunk Low</h3>
+<span class="font-headline-md text-secondary">$185</span>
+</div>
+<p class="font-body-md text-on-surface-variant">White Black (Panda)</p>
+<div class="mt-md flex items-center justify-between border-t border-on-surface/5 pt-md">
+<span class="font-label-sm text-label-sm text-tertiary">124 Bids active</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">New In Box</span>
+</div>
+</div>
+<!-- Product Card 4 -->
+<div class="glass-panel p-md rounded-xl group hover:shadow-xl transition-all">
+<div class="relative aspect-square rounded-lg bg-surface mb-md overflow-hidden flex items-center justify-center p-lg">
+<img class="w-full h-full object-contain group-hover:scale-110 transition-transform" data-alt="Cinematic product shot of the Adidas Yeezy Boost 350 V2 'Onyx'. The deep black primeknit texture is illuminated by a sharp indigo backlight that catches the translucency of the side stripe. The composition is sleek and aggressive, emphasizing performance and style in a high-tech dark mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiNa21OjQ-_QEn5B1zljB8mqYn9VfkAgfL_D-q2HI6-VGXCGCfck9VXxvpucxO4TpUnM_omZ7cplpXWk2RPragDRcV_wtaE5NS3lk0LhRph7iNPDU3a_P-yA519eYWaalMg2XVnM0MCZUPyEo8apAo3czFtyVOA85AAB-E0NIf5wkLnJlqMxA3gE5z40qX1Ma2LGdv8rjeTZY1e1vJGPLmB7ncIt2I_oxK4H25K5FOMlj-eMLeb3cxDTJdcwHSqcEHczKL9eCcW2g"/>
+<div class="absolute top-sm left-sm bg-tertiary-container/90 text-on-tertiary-container px-sm py-xs rounded-full flex items-center gap-xs">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-sm text-[10px]">VERIFIED</span>
+</div>
+<button class="absolute bottom-sm right-sm w-10 h-10 bg-white rounded-full flex items-center justify-center text-secondary opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all shadow-lg">
+<span class="material-symbols-outlined">add_shopping_cart</span>
+</button>
+</div>
+<div class="flex justify-between items-start mb-xs">
+<h3 class="font-headline-md text-headline-md text-on-surface">Yeezy 350 V2</h3>
+<span class="font-headline-md text-secondary">$295</span>
+</div>
+<p class="font-body-md text-on-surface-variant">Onyx</p>
+<div class="mt-md flex items-center justify-between border-t border-on-surface/5 pt-md">
+<span class="font-label-sm text-label-sm text-tertiary">51 Bids active</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">New In Box</span>
+</div>
+</div>
+</div>
+<div class="mt-xl text-center">
+<button class="glass-panel border-2 border-secondary/20 text-secondary font-headline-md px-xl py-md rounded-xl hover:bg-secondary hover:text-white transition-all">
+                    VIEW ENTIRE MARKET
+                </button>
+</div>
+</div>
+</section>
+<!-- Velocity Ticker -->
+<div class="bg-secondary text-on-secondary py-sm overflow-hidden whitespace-nowrap border-y border-white/10">
+<div class="animate-marquee inline-block">
+<span class="font-label-sm mx-lg uppercase tracking-widest">Global Shipping Now Available • Authenticity Guaranteed • 24/7 Curator Support • Shop the Latest Drops • Sell your Grails in Minutes • New Yeezy Drop coming Friday •</span>
+<span class="font-label-sm mx-lg uppercase tracking-widest">Global Shipping Now Available • Authenticity Guaranteed • 24/7 Curator Support • Shop the Latest Drops • Sell your Grails in Minutes • New Yeezy Drop coming Friday •</span>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-inverse-surface dark:bg-surface-container-lowest w-full py-xl text-inverse-on-surface dark:text-on-surface">
+<div class="flex flex-col md:flex-row justify-between items-center px-margin-desktop w-full mx-auto gap-xl">
+<div class="flex flex-col items-center md:items-start gap-md">
+<div class="font-display-lg text-display-lg-mobile text-inverse-primary">GutShoes</div>
+<p class="font-body-md max-w-xs text-center md:text-left opacity-70">
+                    © 2024 GutShoes. High-Velocity Authenticity. The premier global destination for high-value limited goods.
+                </p>
+</div>
+<div class="flex flex-wrap justify-center gap-xl">
+<div class="flex flex-col gap-sm">
+<span class="font-headline-md opacity-50 mb-sm">Explore</span>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Drops</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Market</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Authenticity</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Careers</a>
+</div>
+<div class="flex flex-col gap-sm">
+<span class="font-headline-md opacity-50 mb-sm">Support</span>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Privacy Policy</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Terms of Service</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Shipping</a>
+<a class="font-body-md hover:text-primary-fixed-dim transition-colors" href="#">Returns</a>
+</div>
+</div>
+<div class="flex flex-col gap-md items-center md:items-end">
+<span class="font-label-sm uppercase tracking-widest opacity-50">Join the Collective</span>
+<div class="flex gap-md">
+<button class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">public</span>
+</button>
+<button class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+</div>
+</div>
+</footer>
+<style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            animation: marquee 30s linear infinite;
+        }
+    </style>
+<script>
+        // Micro-interactions for hover effects on glass panels
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mousemove', (e) => {
+                const rect = panel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                panel.style.setProperty('--mouse-x', `${x}px`);
+                panel.style.setProperty('--mouse-y', `${y}px`);
+                
+                // Subtle lift effect
+                panel.style.transform = 'translateY(-2px)';
+            });
+            
+            panel.addEventListener('mouseleave', () => {
+                panel.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body></html>
