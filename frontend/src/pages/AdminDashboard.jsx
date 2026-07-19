@@ -453,7 +453,7 @@ export default function AdminDashboard() {
                 {payouts.map((pay) => (
                   <tr key={pay.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md">{pay.consignor?.name}</td>
-                    <td className="p-md">Order #{pay.order_id}</td>
+                    <td className="p-md">{pay.product?.name}</td>
                     <td className="p-md font-bold text-secondary">{formatIDR(pay.agreed_amount)}</td>
                     <td className="p-md font-label-sm text-xs capitalize">{pay.trigger_event.replace('_', ' ')}</td>
                     <td className="p-md">
