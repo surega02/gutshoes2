@@ -1,6 +1,7 @@
 import React, { useEffect, useContext, useState } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { formatIDR } from '../utils/currency';
 
 export default function CheckoutSuccess() {
   const [searchParams] = useSearchParams();
@@ -58,7 +59,7 @@ export default function CheckoutSuccess() {
             </div>
             <div className="flex justify-between border-t border-on-surface/5 pt-3">
               <span className="font-bold text-on-surface">Total Paid:</span>
-              <span className="font-extrabold text-secondary text-lg">${parseFloat(order.total).toFixed(2)}</span>
+              <span className="font-extrabold text-secondary text-lg">{formatIDR(order.total)}</span>
             </div>
           </div>
         )}

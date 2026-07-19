@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { formatIDR } from '../utils/currency';
 
 export default function Browse() {
   const [searchParams] = useSearchParams();
@@ -178,8 +179,8 @@ export default function Browse() {
                   className="w-full"
                 />
                 <div className="flex justify-between mt-2 font-label-sm text-[11px] text-on-surface-variant">
-                  <span>$0</span>
-                  <span className="font-bold text-secondary">${maxPrice}+</span>
+                  <span>{formatIDR(0)}</span>
+                  <span className="font-bold text-secondary">{formatIDR(maxPrice)}+</span>
                 </div>
               </div>
 
@@ -295,8 +296,8 @@ export default function Browse() {
                         
                         <div className="mt-auto flex items-center justify-between pt-2">
                           <div>
-                            <span className="font-label-sm text-[10px] text-on-surface-variant">Lowest Ask</span>
-                            <p className="font-headline-md text-lg text-secondary font-extrabold">${product.base_price}</p>
+                            <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Lowest Ask</span>
+                            <p className="font-headline-md text-lg text-secondary font-extrabold">{formatIDR(product.base_price)}</p>
                           </div>
                           <button 
                             onClick={(e) => {
