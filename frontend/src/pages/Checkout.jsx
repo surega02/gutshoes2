@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useNavigate, Link } from 'react-router-dom';
+import { formatIDR } from '../utils/currency';
 
 export default function Checkout() {
   const { cart, removeFromCart, token, apiUrl } = useContext(CartContext);
@@ -270,7 +271,7 @@ export default function Checkout() {
                         </div>
                         <p className="text-[12px] text-on-surface-variant mt-0.5 font-body-md">{courier.etd}</p>
                       </div>
-                      <span className="ml-4 font-extrabold text-secondary font-headline-md">${courier.cost.toFixed(2)}</span>
+                      <span className="ml-4 font-extrabold text-secondary font-headline-md">{formatIDR(courier.cost)}</span>
                     </label>
                   ))}
                 </div>
@@ -319,7 +320,7 @@ export default function Checkout() {
                         <p className="text-[11px] text-on-surface-variant font-label-sm uppercase tracking-wider">
                           SIZE: US {item.size} | {item.condition}
                         </p>
-                        <p className="font-extrabold text-secondary mt-0.5 text-sm">${parseFloat(item.base_price).toFixed(2)}</p>
+                        <p className="font-extrabold text-secondary mt-0.5 text-sm">{formatIDR(item.base_price)}</p>
                       </div>
                       <button 
                         onClick={() => removeFromCart(item.id)}
@@ -337,19 +338,19 @@ export default function Checkout() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span className="text-on-surface-variant font-body-md">Subtotal</span>
-                    <span className="font-bold font-label-sm">${subtotal.toFixed(2)}</span>
+                    <span className="font-bold font-label-sm">{formatIDR(subtotal)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-on-surface-variant font-body-md">Shipping</span>
-                    <span className="font-bold font-label-sm">${shippingCost.toFixed(2)}</span>
+                    <span className="font-bold font-label-sm">{formatIDR(shippingCost)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-on-surface-variant font-body-md">Tax (Est.)</span>
-                    <span className="font-bold font-label-sm">${tax.toFixed(2)}</span>
+                    <span className="font-bold font-label-sm">{formatIDR(tax)}</span>
                   </div>
                   <div className="flex justify-between items-center pt-3 border-t border-on-surface/10">
                     <span className="font-bold text-on-surface">Total Due</span>
-                    <span className="text-[24px] font-display-lg font-extrabold text-secondary">${total.toFixed(2)}</span>
+                    <span className="text-[24px] font-display-lg font-extrabold text-secondary">{formatIDR(total)}</span>
                   </div>
                 </div>
 

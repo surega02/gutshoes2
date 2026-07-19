@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { formatIDR } from '../utils/currency';
 
 export default function AdminDashboard() {
   const { token, apiUrl, user } = useContext(CartContext);
@@ -303,9 +304,9 @@ export default function AdminDashboard() {
       {activeTab === 'overview' && stats && (
         <div className="space-y-xl">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter">
-            <div className="glass-panel p-lg rounded-xl">
-              <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block">Total Sales Revenue</span>
-              <span className="font-display-lg text-3xl font-extrabold text-secondary mt-xs block">${stats.total_sales.toFixed(2)}</span>
+            <div className="glass-panel p-md rounded-2xl flex flex-col justify-center">
+              <span className="font-label-sm text-xs text-on-surface-variant uppercase tracking-widest">Total Sales</span>
+              <span className="font-display-lg text-3xl font-extrabold text-secondary mt-xs block">{formatIDR(stats.total_sales)}</span>
             </div>
             <div className="glass-panel p-lg rounded-xl">
               <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider block">Pending Verifications</span>
@@ -362,9 +363,9 @@ export default function AdminDashboard() {
                 {products.map((p) => (
                   <tr key={p.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md">{p.name}</td>
-                    <td className="p-md">{p.brand}</td>
+                    <td className="p-md text-on-surface-variant">{p.brand}</td>
                     <td className="p-md">US {p.size}</td>
-                    <td className="p-md">${p.base_price}</td>
+                    <td className="p-md">{formatIDR(p.base_price)}</td>
                     <td className="p-md capitalize">{p.inventory_type}</td>
                     <td className="p-md">
                       <span className={`px-sm py-0.5 rounded-full text-[10px] uppercase font-bold ${
@@ -452,8 +453,8 @@ export default function AdminDashboard() {
                 {payouts.map((pay) => (
                   <tr key={pay.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md">{pay.consignor?.name}</td>
-                    <td className="p-md">{pay.product?.name}</td>
-                    <td className="p-md font-bold text-secondary">${pay.agreed_amount}</td>
+                    <td className="p-md">Order #{pay.order_id}</td>
+                    <td className="p-md font-bold text-secondary">{formatIDR(pay.agreed_amount)}</td>
                     <td className="p-md font-label-sm text-xs capitalize">{pay.trigger_event.replace('_', ' ')}</td>
                     <td className="p-md">
                       <span className={`px-sm py-0.5 rounded-full text-[10px] uppercase font-bold ${
@@ -503,7 +504,7 @@ export default function AdminDashboard() {
                   <tr key={ord.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md font-label-sm">#{ord.id}</td>
                     <td className="p-md">{ord.shipping_name}</td>
-                    <td className="p-md font-bold text-secondary">${ord.total}</td>
+                    <td className="p-md font-bold text-secondary">{formatIDR(ord.total)}</td>
                     <td className="p-md capitalize">{ord.courier}</td>
                     <td className="p-md font-label-sm text-xs text-on-surface-variant">
                       {ord.tracking_number || 'Pending Dispatch'}
@@ -588,7 +589,7 @@ export default function AdminDashboard() {
                   />
                 </div>
                 <div>
-                  <label className="block font-label-sm text-xs text-on-surface-variant mb-xs">Base Listing Price ($)</label>
+                  <label className="block font-label-sm text-xs text-on-surface-variant mb-xs">Base Listing Price (IDR)</label>
                   <input 
                     type="number" 
                     value={productForm.base_price} 
@@ -650,7 +651,7 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div>
-                  <label className="block font-label-sm text-xs text-on-surface-variant mb-xs">Cost Basis ($)</label>
+                  <label className="block font-label-sm text-xs text-on-surface-variant mb-xs">Cost Basis (IDR)</label>
                   <input 
                     type="number" 
                     value={productForm.cost_basis}
