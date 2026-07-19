@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
+import { formatIDR } from '../utils/currency';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -187,7 +188,7 @@ export default function Home() {
                     <div className="mt-auto flex items-center justify-between pt-3 border-t border-on-surface/5">
                       <div>
                         <span className="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider">Lowest Ask</span>
-                        <p className="font-headline-md text-lg text-secondary font-extrabold">${product.base_price}</p>
+                        <p className="font-headline-md text-lg text-secondary font-extrabold">{formatIDR(product.base_price)}</p>
                       </div>
                       <span className="font-label-sm text-[10px] text-tertiary font-bold uppercase bg-tertiary/10 px-2 py-0.5 rounded-full">
                         {product.condition}

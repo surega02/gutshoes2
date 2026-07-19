@@ -363,7 +363,7 @@ export default function AdminDashboard() {
                 {products.map((p) => (
                   <tr key={p.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md">{p.name}</td>
-                    <td className="p-md">{p.brand}</td>
+                    <td className="p-md text-on-surface-variant">{p.brand}</td>
                     <td className="p-md">US {p.size}</td>
                     <td className="p-md">{formatIDR(p.base_price)}</td>
                     <td className="p-md capitalize">{p.inventory_type}</td>

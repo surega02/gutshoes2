@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import ThreeSixtyViewer from '../components/ThreeSixtyViewer';
+import { formatIDR } from '../utils/currency';
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -80,11 +81,11 @@ export default function ProductDetail() {
                 {product.name}
               </h1>
               {/* Price Section */}
-              <div className="flex items-center gap-3 mt-3">
-                <p className="font-headline-md text-[28px] font-extrabold text-secondary">${product.base_price}</p>
-                <span className="text-on-surface-variant line-through text-sm font-body-md opacity-60">
-                  ${(parseFloat(product.base_price) * 1.18).toFixed(2)}
-                </span>
+              <div className="flex items-end gap-3 mt-4">
+                <p className="font-headline-md text-[28px] font-extrabold text-secondary">{formatIDR(product.base_price)}</p>
+                <p className="text-[12px] text-on-surface-variant line-through font-body-md mb-1.5">
+                  {formatIDR(parseFloat(product.base_price) * 1.18)}
+                </p>
                 <span className="bg-tertiary/10 text-tertiary font-label-sm text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">
                   Save 15%
                 </span>
@@ -252,8 +253,8 @@ export default function ProductDetail() {
                     <div className="relative aspect-square rounded-xl bg-white/50 mb-4 overflow-hidden flex items-center justify-center p-4">
                       <img className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" src={mainPhoto} alt={item.name} />
                     </div>
-                    <h3 className="font-headline-md text-[14px] text-on-surface font-bold truncate">{item.name}</h3>
-                    <p className="font-headline-md text-secondary font-extrabold mt-1">${item.base_price}</p>
+                    <h3 className="font-bold text-sm mt-3 truncate group-hover:text-secondary transition-colors">{item.name}</h3>
+                    <p className="font-headline-md text-secondary font-extrabold mt-1">{formatIDR(item.base_price)}</p>
                   </div>
                 );
               })}
