@@ -68,6 +68,31 @@ class DatabaseSeeder extends Seeder
             'expires_at' => now()->addMonths(6),
         ]);
 
+        // 2c. Create Initial Buyer Reviews
+        \App\Models\Review::create([
+            'name' => 'Bagas Prasetyo',
+            'role_title' => 'Sneakerhead Jakarta',
+            'rating' => 5,
+            'comment' => 'Sepatu Air Jordan 1 mendarat mulus! Fitur 360° viewer sangat membantu buat liat detail jahitan sebelum checkout.',
+            'status' => 'approved',
+        ]);
+
+        \App\Models\Review::create([
+            'name' => 'Fikri Ramadhan',
+            'role_title' => 'Collector Bandung',
+            'rating' => 5,
+            'comment' => 'Pengiriman via JNE YES super cepat. Notifikasi WhatsApp resi otomatis langsung masuk begitu di-pack!',
+            'status' => 'approved',
+        ]);
+
+        \App\Models\Review::create([
+            'name' => 'Dion Setiawan',
+            'role_title' => 'Buyer Surabaya',
+            'rating' => 5,
+            'comment' => 'Gak was-was lagi beli sneaker resell. Badge verified & checklist per item-nya bikin yakin 100% original.',
+            'status' => 'approved',
+        ]);
+
         // 3. Create Products
 
         // Product 1: Jordan 1 Retro High (Consignment - Active/Listed)

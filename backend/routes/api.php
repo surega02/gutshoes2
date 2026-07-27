@@ -5,6 +5,7 @@ use App\Http\Controllers\API\AuthController;
 use App\Http\Controllers\API\ProductController;
 use App\Http\Controllers\API\CheckoutController;
 use App\Http\Controllers\API\AdminController;
+use App\Http\Controllers\API\ReviewController;
 use App\Services\PakasirPaymentService;
 use Illuminate\Http\Request;
 
@@ -28,6 +29,10 @@ Route::get('/products/{id}', [ProductController::class, 'show'])->where('id', '[
 Route::post('/checkout/rates', [CheckoutController::class, 'getShippingRates']);
 Route::post('/vouchers/validate', [CheckoutController::class, 'validateVoucher']);
 
+// Public Reviews & Feedback routes
+Route::get('/reviews', [ReviewController::class, 'index']);
+Route::post('/reviews', [ReviewController::class, 'store']);
+
 // Pakasir Payment Webhook Callback
 Route::post('/payments/pakasir/webhook', function(Request $request, PakasirPaymentService $paymentService) {
     $success = $paymentService->handleWebhook($request->all());
@@ -46,7 +51,7 @@ Route::get('/payments/pakasir/mock/{order_id}', function($order_id) {
     ]);
 })->name('pakasir.mock');
 
-// Public Place Order (supports guest & authenticated)
+// Public Place Order
 Route::post('/checkout/place', [CheckoutController::class, 'placeOrder']);
 
 // Authenticated Routes

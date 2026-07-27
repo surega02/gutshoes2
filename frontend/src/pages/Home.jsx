@@ -5,10 +5,23 @@ import { formatIDR } from '../utils/currency';
 
 export default function Home() {
   const [products, setProducts] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const { addToCart, apiUrl } = useContext(CartContext);
   const navigate = useNavigate();
 
+  // Review Form Modal state
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [reviewForm, setReviewForm] = useState({
+    name: '',
+    role_title: 'Verified Buyer',
+    rating: 5,
+    comment: '',
+  });
+  const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewSuccessMsg, setReviewSuccessMsg] = useState('');
+
+  // Fetch products
   useEffect(() => {
     setLoading(true);
     fetch(`${apiUrl}/products`)
@@ -20,13 +33,68 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, [apiUrl]);
 
+  // Fetch reviews
+  const loadReviews = () => {
+    fetch(`${apiUrl}/reviews`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setReviews(data);
+        } else {
+          // Fallback initial reviews
+          setReviews([
+            { id: 1, name: 'Bagas Prasetyo', role_title: 'Sneakerhead Jakarta', comment: 'Sepatu Air Jordan 1 mendarat mulus! Fitur 360° viewer sangat membantu buat liat detail jahitan sebelum checkout.', rating: 5 },
+            { id: 2, name: 'Fikri Ramadhan', role_title: 'Collector Bandung', comment: 'Pengiriman via JNE YES super cepat. Notifikasi WhatsApp resi otomatis langsung masuk begitu di-pack!', rating: 5 },
+            { id: 3, name: 'Dion Setiawan', role_title: 'Buyer Surabaya', comment: 'Gak was-was lagi beli sneaker resell. Badge verified & checklist per item-nya bikin yakin 100% original.', rating: 5 },
+          ]);
+        }
+      })
+      .catch(() => {
+        setReviews([
+          { id: 1, name: 'Bagas Prasetyo', role_title: 'Sneakerhead Jakarta', comment: 'Sepatu Air Jordan 1 mendarat mulus! Fitur 360° viewer sangat membantu buat liat detail jahitan sebelum checkout.', rating: 5 },
+          { id: 2, name: 'Fikri Ramadhan', role_title: 'Collector Bandung', comment: 'Pengiriman via JNE YES super cepat. Notifikasi WhatsApp resi otomatis langsung masuk begitu di-pack!', rating: 5 },
+          { id: 3, name: 'Dion Setiawan', role_title: 'Buyer Surabaya', comment: 'Gak was-was lagi beli sneaker resell. Badge verified & checklist per item-nya bikin yakin 100% original.', rating: 5 },
+        ]);
+      });
+  };
+
+  useEffect(() => {
+    loadReviews();
+  }, [apiUrl]);
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!reviewForm.name || !reviewForm.comment) return;
+
+    setSubmittingReview(true);
+    try {
+      const res = await fetch(`${apiUrl}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewForm),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setReviewSuccessMsg('Terima kasih! Ulasan kepuasan belanja Anda telah diterbitkan.');
+        setReviewForm({ name: '', role_title: 'Verified Buyer', rating: 5, comment: '' });
+        setShowReviewModal(false);
+        loadReviews();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
   return (
     <div className="pt-[72px] min-h-screen">
       {/* ─── 1. Hero Section ─── */}
       <section className="relative overflow-hidden min-h-[680px] flex items-center bg-gradient-to-b from-surface via-surface-bright to-surface">
         <div className="max-w-[1440px] mx-auto px-4 md:px-16 w-full py-16 md:py-24 relative z-10">
           <div className="max-w-2xl animate-fade-in-up">
-            {/* Live Drop Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 glass-panel rounded-full mb-6 border border-secondary/20 shadow-sm">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="font-label-sm text-[11px] text-on-surface uppercase tracking-[0.15em] font-bold">
@@ -34,7 +102,6 @@ export default function Home() {
               </span>
             </div>
 
-            {/* Title */}
             <h1 className="font-display-lg text-[48px] md:text-[80px] leading-[0.92] text-on-background mb-6 font-extrabold tracking-tight">
               NEVER FAKE. <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-primary">
@@ -42,12 +109,10 @@ export default function Home() {
               </span>
             </h1>
 
-            {/* Description */}
             <p className="font-body-lg text-[16px] md:text-[18px] text-on-surface-variant max-w-lg mb-10 leading-relaxed">
               Pasar sneaker independen terpercaya. Setiap pasang melalui 6-tahapan verifikasi fisik oleh curator berpengalaman. Inspeksi 360° interaktif sebelum Anda membeli.
             </p>
 
-            {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
               <Link 
                 to="/browse" 
@@ -67,7 +132,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Floating Sneaker Visual */}
         <div className="hidden lg:block absolute right-[4%] top-[14%] w-[540px] h-[540px] pointer-events-none animate-float">
           <img 
             className="w-full h-full object-contain drop-shadow-2xl" 
@@ -186,13 +250,11 @@ export default function Home() {
                       alt={product.name} 
                     />
                     
-                    {/* Verification Badge */}
                     <div className="absolute top-3 left-3 bg-emerald-600 text-white px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
                       <span className="material-symbols-outlined text-[14px]">verified</span>
                       <span className="font-label-sm text-[10px] font-bold">VERIFIED</span>
                     </div>
 
-                    {/* Stock badge */}
                     <div className="absolute bottom-3 left-3 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
                       Size {product.size} EU
                     </div>
@@ -229,38 +291,141 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── 5. Testimonials & Social Proof ─── */}
+      {/* ─── 5. Testimonials & Buyer Review Form ─── */}
       <section id="buyer-reviews" className="py-20 bg-slate-50 border-t border-slate-200">
         <div className="max-w-[1440px] mx-auto px-4 md:px-16">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-3xl font-extrabold text-slate-900 mb-3">Dipercaya Pembeli Sneaker Indonesia</h2>
-            <p className="text-slate-600 text-sm">Ulasan asli pembeli yang memesan melalui platform GutShoes.</p>
+          <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 gap-4">
+            <div>
+              <span className="text-secondary uppercase tracking-widest text-xs font-extrabold block mb-2">
+                TESTIMONI & SURVEI KEPUASAN
+              </span>
+              <h2 className="text-3xl font-extrabold text-slate-900">Ulasan Kepuasan Belanja Pembeli</h2>
+              <p className="text-slate-600 text-sm mt-1">Ulasan asli & pengalaman belanja pembeli di GutShoes.</p>
+            </div>
+
+            <button
+              onClick={() => setShowReviewModal(true)}
+              className="bg-secondary text-white px-6 py-3 rounded-xl font-bold text-xs shadow-md hover:bg-secondary/90 active:scale-95 transition-all flex items-center gap-2"
+            >
+              <span className="material-symbols-outlined text-base">rate_review</span>
+              + Tulis Ulasan Kepuasan Belanja
+            </button>
           </div>
 
+          {reviewSuccessMsg && (
+            <div className="mb-8 p-4 bg-emerald-50 text-emerald-800 text-sm font-bold rounded-2xl border border-emerald-200 flex items-center gap-2">
+              <span className="material-symbols-outlined text-lg">check_circle</span>
+              {reviewSuccessMsg}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { name: 'Bagas P.', role: 'Sneakerhead Jakarta', comment: 'Sepatu Jordan 1 mendarat mulus! Fitur 360° viewer sangat membantu buat liat detail jahitan sebelum checkout.', rating: 5 },
-              { name: 'Fikri R.', role: 'Collector Bandung', comment: 'Pengiriman via JNE YES super cepat. Notifikasi WhatsApp resi otomatis langsung masuk begitu di-pack.', rating: 5 },
-              { name: 'Dion S.', role: 'Buyer Surabaya', comment: 'Gak was-was lagi beli sneaker resell. Badge verified & checklist per item-nya bikin yakin 100% original.', rating: 5 },
-            ].map((t, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            {reviews.map((rev) => (
+              <div key={rev.id || rev.name} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
                 <div>
                   <div className="flex gap-1 text-amber-400 mb-4">
-                    {[...Array(t.rating)].map((_, r) => (
+                    {[...Array(rev.rating || 5)].map((_, r) => (
                       <span key={r} className="material-symbols-outlined text-[18px]">star</span>
                     ))}
                   </div>
-                  <p className="text-slate-700 text-sm leading-relaxed mb-6">"{t.comment}"</p>
+                  <p className="text-slate-700 text-sm leading-relaxed mb-6">"{rev.comment}"</p>
                 </div>
-                <div>
-                  <h4 className="font-bold text-slate-900 text-sm">{t.name}</h4>
-                  <span className="text-xs text-slate-400">{t.role}</span>
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div>
+                    <h4 className="font-bold text-slate-900 text-sm">{rev.name}</h4>
+                    <span className="text-xs text-slate-400 font-medium">{rev.role_title}</span>
+                  </div>
+                  <span className="material-symbols-outlined text-emerald-500 text-base" title="Verified Buyer">verified</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Modal Form Ulasan Kepuasan Belanja */}
+      {showReviewModal && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white max-w-lg w-full rounded-2xl p-6 relative shadow-2xl animate-fade-in-up">
+            <button 
+              onClick={() => setShowReviewModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700"
+            >
+              <span className="material-symbols-outlined text-xl">close</span>
+            </button>
+
+            <div className="flex items-center gap-2 mb-4">
+              <span className="material-symbols-outlined text-secondary text-2xl">rate_review</span>
+              <h3 className="font-extrabold text-slate-900 text-lg">Form Kepuasan Belanja Pelanggan</h3>
+            </div>
+            <p className="text-xs text-slate-500 mb-6">Bagikan masukan & pengalaman Anda berbelanja sneaker di GutShoes.</p>
+
+            <form onSubmit={handleReviewSubmit} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Nama Lengkap Anda</label>
+                <input 
+                  type="text" 
+                  value={reviewForm.name}
+                  onChange={(e) => setReviewForm({...reviewForm, name: e.target.value})}
+                  placeholder="Contoh: Andi Pratama"
+                  required
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 font-bold focus:ring-2 focus:ring-secondary/20"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Kota / Status Pembeli</label>
+                <input 
+                  type="text" 
+                  value={reviewForm.role_title}
+                  onChange={(e) => setReviewForm({...reviewForm, role_title: e.target.value})}
+                  placeholder="Contoh: Sneakerhead Jakarta / Buyer Bandung"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 font-bold focus:ring-2 focus:ring-secondary/20"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Rating Kepuasan Belanja</label>
+                <div className="flex gap-2 items-center">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      key={star}
+                      onClick={() => setReviewForm({...reviewForm, rating: star})}
+                      className={`text-2xl transition-transform hover:scale-110 ${
+                        star <= reviewForm.rating ? 'text-amber-400' : 'text-slate-300'
+                      }`}
+                    >
+                      ★
+                    </button>
+                  ))}
+                  <span className="ml-2 font-bold text-slate-600 text-xs">({reviewForm.rating} Bintang)</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Ulasan / Masukan Kepuasan Belanja</label>
+                <textarea 
+                  value={reviewForm.comment}
+                  onChange={(e) => setReviewForm({...reviewForm, comment: e.target.value})}
+                  placeholder="Ceritakan pengalaman Anda mengenai kecepatan pengiriman, garansi keaslian, atau pelayanan..."
+                  required
+                  rows={4}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 font-medium focus:ring-2 focus:ring-secondary/20"
+                />
+              </div>
+
+              <button 
+                type="submit"
+                disabled={submittingReview}
+                className="w-full bg-secondary text-white font-bold py-3.5 rounded-xl hover:bg-secondary/90 active:scale-95 transition-all text-xs shadow-md disabled:opacity-50"
+              >
+                {submittingReview ? 'Mengirim Ulasan...' : 'KIRIM ULASAN KEPUASAN BELANJA'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
