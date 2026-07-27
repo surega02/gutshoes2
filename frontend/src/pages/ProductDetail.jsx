@@ -10,13 +10,19 @@ export default function ProductDetail() {
   const { addToCart, apiUrl } = useContext(CartContext);
   
   const [product, setProduct] = useState(null);
+  const [selectedSize, setSelectedSize] = useState(null);
   const [similar, setSimilar] = useState([]);
-  const [selectedSize, setSelectedSize] = useState('');
+  const [availableSizes, setAvailableSizes] = useState([]);
   const [showVerificationDetails, setShowVerificationDetails] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    fetch(`${apiUrl}/products/sizes`)
+      .then((res) => res.json())
+      .then((data) => setAvailableSizes(Array.isArray(data) ? data : []))
+      .catch((err) => console.error(err));
 
     fetch(`${apiUrl}/products/${id}`)
       .then((res) => res.json())
@@ -53,12 +59,10 @@ export default function ProductDetail() {
     );
   }
 
-  // Generate mock sizes grid based on product size
-  const baseSize = parseFloat(product.size) || 10;
-  const allSizes = [];
-  for (let s = baseSize - 3; s <= baseSize + 3; s += 0.5) {
-    if (s >= 7 && s <= 14) allSizes.push(s.toString());
-  }
+  // Ensure the product's actual size is always included in the grid
+  const allSizes = availableSizes.includes(product.size) 
+    ? availableSizes 
+    : [...availableSizes, product.size].sort((a, b) => parseFloat(a) - parseFloat(b));
 
   return (
     <main className="pt-[72px] pb-16 min-h-screen">
@@ -112,7 +116,7 @@ export default function ProductDetail() {
             {/* Size Selector */}
             <div>
               <div className="flex justify-between items-center mb-3">
-                <label className="font-headline-md text-sm font-bold text-on-surface">Select Size (US Men)</label>
+                <label className="font-headline-md text-sm font-bold text-on-surface">Select Size (ID)</label>
                 <span className="font-label-sm text-[11px] text-secondary border-b border-secondary/30 cursor-pointer hover:border-secondary transition-all font-bold">Size Guide</span>
               </div>
               <div className="grid grid-cols-6 gap-2">

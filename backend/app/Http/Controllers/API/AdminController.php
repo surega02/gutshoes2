@@ -169,12 +169,16 @@ class AdminController extends Controller
                 'tracking_number' => $request->tracking_number ?? $order->tracking_number,
             ]);
 
+            // If status changed to shipped, trigger WA tracking notification
+            if ($request->status === 'shipped' && $request->tracking_number) {
+                app(\App\Services\WhatsAppNotificationService::class)->sendOrderShippedNotification($order);
+            }
+
             // If shipping delivered, trigger consignment payouts
             if ($request->status === 'delivered') {
                 foreach ($order->items as $item) {
                     $product = $item->product;
                     
-                    // If sold product was consignment, set its payout trigger
                     if ($product->inventory_type === 'consignment') {
                         $payout = ConsignmentPayout::where('product_id', $product->id)->first();
                         if ($payout) {

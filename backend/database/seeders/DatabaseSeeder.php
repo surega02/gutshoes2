@@ -47,6 +47,27 @@ class DatabaseSeeder extends Seeder
             'bank_info' => 'Mandiri 9876543210 (Gisella)',
         ]);
 
+        // 2b. Create Sample Vouchers
+        \App\Models\Voucher::create([
+            'code' => 'WELCOME10',
+            'discount_type' => 'percentage',
+            'discount_value' => 10.00, // 10%
+            'min_spend' => 1000000.00,
+            'max_uses' => 100,
+            'used_count' => 0,
+            'expires_at' => now()->addMonths(6),
+        ]);
+
+        \App\Models\Voucher::create([
+            'code' => 'GUTSHOES50K',
+            'discount_type' => 'fixed',
+            'discount_value' => 50000.00, // 50k IDR
+            'min_spend' => 500000.00,
+            'max_uses' => 50,
+            'used_count' => 0,
+            'expires_at' => now()->addMonths(6),
+        ]);
+
         // 3. Create Products
 
         // Product 1: Jordan 1 Retro High (Consignment - Active/Listed)
@@ -54,7 +75,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Air Jordan 1 Retro High',
             'brand' => 'Jordan',
             'category' => 'Retro',
-            'size' => '10',
+            'size' => '44',
             'base_price' => 2700000.00,
             'condition' => 'Deadstock',
             'description' => 'Premium full-grain leather upper, classical Chicago styling. Sourced from consignment.',
@@ -102,7 +123,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'G-Hyper Velocity X1',
             'brand' => 'GutShoes',
             'category' => 'Performance',
-            'size' => '11',
+            'size' => '45',
             'base_price' => 4200000.00,
             'condition' => 'New In Box',
             'description' => 'Electric blue high-top sneaker with neon cyan glowing soles. Sourced as owned stock.',
@@ -138,7 +159,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Nike Tiffany Air Force 1',
             'brand' => 'Nike',
             'category' => 'Lifestyle',
-            'size' => '9',
+            'size' => '42.5',
             'base_price' => 14250000.00,
             'condition' => 'Deadstock',
             'description' => 'Exclusive collaboration. Premium nubuck leather in classic Tiffany blue.',
@@ -175,7 +196,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Adidas Yeezy Boost 350 V2',
             'brand' => 'Adidas',
             'category' => 'Lifestyle',
-            'size' => '10.5',
+            'size' => '44.5',
             'base_price' => 4800000.00,
             'condition' => 'New In Box',
             'description' => 'Pending authentication. Sourced from consignor Rafi Ahmad.',
@@ -190,6 +211,113 @@ class DatabaseSeeder extends Seeder
             'type' => 'photo',
             'sequence_order' => 0,
             'file_url' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCST2d1syskGaGfTdrU9KTl8eOIw9PZX8mHo0xXKCwX3bF_sfjLehSMYdCcsOARy-ud29dys6RMTxlM1RY_-rV_pbXgQyuFzAduxbuVVEvgiKbBPI51VFkm1a_51p-7TnD5Xuf5G3JjJrpXF2xfx8Xfmku9PTDY_dElt4uV7zXjRBe1GGsJC6lbIaopWCWOEkll0vyCROioiMW0rbZ0ENN592MraV2EWe0ylTwmrBiKRlEVStb7QV3ncM7SxueK7l9UpvHAYPwllXA',
+        ]);
+
+        // Product 5: Off-White Dunk
+        $offwhite = Product::create([
+            'name' => 'Off-White x Nike Dunk Low',
+            'brand' => 'Nike',
+            'category' => 'Lifestyle',
+            'size' => '43',
+            'base_price' => 7500000.00,
+            'condition' => 'Deadstock',
+            'description' => 'Virgil Abloh signature zip-tie and extra lacing. Pristine condition.',
+            'status' => 'listed',
+            'inventory_type' => 'stock',
+            'cost_basis' => 5000000.00,
+        ]);
+
+        ProductMedia::create([
+            'product_id' => $offwhite->id,
+            'type' => 'photo',
+            'sequence_order' => 0,
+            'file_url' => 'http://localhost:5173/dummy-shoes/offwhite_dunk.png',
+        ]);
+
+        // Product 6: Travis Scott AJ1
+        $travis = Product::create([
+            'name' => 'Travis Scott x Air Jordan 1 Low Mocha',
+            'brand' => 'Jordan',
+            'category' => 'Retro',
+            'size' => '42.5',
+            'base_price' => 22000000.00,
+            'condition' => 'Deadstock',
+            'description' => 'Reverse swoosh, mocha brown suede overlays. Verified authentic.',
+            'status' => 'listed',
+            'inventory_type' => 'consignment',
+            'consignor_id' => $consignor2->id,
+            'cost_basis' => null,
+        ]);
+
+        ProductMedia::create([
+            'product_id' => $travis->id,
+            'type' => 'photo',
+            'sequence_order' => 0,
+            'file_url' => 'http://localhost:5173/dummy-shoes/travis_scott.png',
+        ]);
+
+        // Product 7: New Balance 990v6
+        $nb = Product::create([
+            'name' => 'New Balance 990v6 Grey',
+            'brand' => 'New Balance',
+            'category' => 'Lifestyle',
+            'size' => '44',
+            'base_price' => 3500000.00,
+            'condition' => 'New In Box',
+            'description' => 'Classic grey mesh and suede, supreme comfort. Daily staple.',
+            'status' => 'listed',
+            'inventory_type' => 'stock',
+            'cost_basis' => 2000000.00,
+        ]);
+
+        ProductMedia::create([
+            'product_id' => $nb->id,
+            'type' => 'photo',
+            'sequence_order' => 0,
+            'file_url' => 'http://localhost:5173/dummy-shoes/nb_990v6.png',
+        ]);
+
+        // Product 8: Asics Gel-Kayano 14
+        $asics = Product::create([
+            'name' => 'Asics Gel-Kayano 14 Silver Metallic',
+            'brand' => 'Asics',
+            'category' => 'Performance',
+            'size' => '41',
+            'base_price' => 2800000.00,
+            'condition' => 'Deadstock',
+            'description' => 'Y2K runner aesthetic, metallic silver overlays over cream mesh.',
+            'status' => 'listed',
+            'inventory_type' => 'consignment',
+            'consignor_id' => $consignor1->id,
+            'cost_basis' => null,
+        ]);
+
+        ProductMedia::create([
+            'product_id' => $asics->id,
+            'type' => 'photo',
+            'sequence_order' => 0,
+            'file_url' => 'http://localhost:5173/dummy-shoes/asics.png',
+        ]);
+
+        // Product 9: Chunky Dunky
+        $chunky = Product::create([
+            'name' => 'Nike SB Dunk Low Chunky Dunky',
+            'brand' => 'Nike',
+            'category' => 'Lifestyle',
+            'size' => '45',
+            'base_price' => 19500000.00,
+            'condition' => 'Deadstock',
+            'description' => 'Ben & Jerry\'s collaboration. Cow print, dripping swoosh. Highly sought after.',
+            'status' => 'listed',
+            'inventory_type' => 'stock',
+            'cost_basis' => 15000000.00,
+        ]);
+
+        ProductMedia::create([
+            'product_id' => $chunky->id,
+            'type' => 'photo',
+            'sequence_order' => 0,
+            'file_url' => 'http://localhost:5173/dummy-shoes/chunky.png',
         ]);
     }
 }

@@ -364,7 +364,7 @@ export default function AdminDashboard() {
                   <tr key={p.id} className="hover:bg-white/10 transition-colors">
                     <td className="p-md">{p.name}</td>
                     <td className="p-md text-on-surface-variant">{p.brand}</td>
-                    <td className="p-md">US {p.size}</td>
+                    <td className="p-md">ID {p.size}</td>
                     <td className="p-md">{formatIDR(p.base_price)}</td>
                     <td className="p-md capitalize">{p.inventory_type}</td>
                     <td className="p-md">
@@ -756,7 +756,7 @@ export default function AdminDashboard() {
               <h3 className="font-display-lg text-lg font-extrabold">Authentication Audit</h3>
             </div>
             <p className="text-xs text-on-surface-variant mb-lg">
-              Checking: <strong>{verifyingProduct.name}</strong> (Size US {verifyingProduct.size}). Inspect criteria and mark passed.
+              Checking: <strong>{verifyingProduct.name}</strong> (Size ID {verifyingProduct.size}). Inspect criteria and mark passed.
             </p>
 
             <form onSubmit={handleVerifySubmit} className="space-y-md text-sm">

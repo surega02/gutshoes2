@@ -10,7 +10,6 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        // We only show listed products to the public
         $query = Product::with(['media', 'verification'])->where('status', 'listed');
 
         if ($request->has('search') && !empty($request->search)) {
@@ -45,7 +44,25 @@ class ProductController extends Controller
             $query->where('base_price', '<=', $request->max_price);
         }
 
-        $products = $query->orderBy('created_at', 'desc')->get();
+        // Sorting
+        $sortBy = $request->get('sort_by', 'newest');
+        switch ($sortBy) {
+            case 'price_low':
+                $query->orderBy('base_price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('base_price', 'desc');
+                break;
+            case 'popular':
+                $query->orderBy('id', 'desc'); // Fallback for popular
+                break;
+            case 'newest':
+            default:
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+        $products = $query->get();
 
         return response()->json($products);
     }
@@ -66,7 +83,6 @@ class ProductController extends Controller
     public function sizes()
     {
         $sizes = Product::where('status', 'listed')->distinct()->pluck('size');
-        // Sort sizes numerically if possible
         $sorted = $sizes->sortBy(function($size) {
             return (float) $size;
         })->values();
