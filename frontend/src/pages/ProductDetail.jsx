@@ -50,7 +50,7 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <div className="pt-[72px] min-h-screen flex items-center justify-center">
+      <div className="pt-[64px] min-h-screen flex items-center justify-center">
         <div className="text-center animate-fade-in-up">
           <span className="material-symbols-outlined text-[56px] text-secondary animate-spin">progress_activity</span>
           <p className="mt-4 font-semibold text-on-surface text-sm">Loading sneaker details...</p>
@@ -65,7 +65,7 @@ export default function ProductDetail() {
     : [...availableSizes, product.size].sort((a, b) => parseFloat(a) - parseFloat(b));
 
   return (
-    <main className="pt-[72px] pb-16 min-h-screen">
+    <main className="pt-[64px] pb-16 min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 md:px-16 pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           

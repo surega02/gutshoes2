@@ -264,7 +264,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <main className="pt-[72px] pb-16 min-h-screen">
+    <main className="pt-[64px] pb-16 min-h-screen">
       <div className="max-w-[1440px] mx-auto px-4 md:px-16 pt-8">
       <div className="flex flex-col md:flex-row md:items-center gap-4 mb-8">
         <h1 className="font-display-lg text-[28px] md:text-[36px] font-extrabold text-on-surface">GutShoes Console</h1>

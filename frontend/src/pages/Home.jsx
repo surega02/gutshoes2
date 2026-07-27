@@ -90,7 +90,7 @@ export default function Home() {
   };
 
   return (
-    <div className="pt-[72px] min-h-screen">
+    <div className="pt-[64px] min-h-screen">
       {/* ─── 1. Hero Section ─── */}
       <section className="relative overflow-hidden min-h-[680px] flex items-center bg-gradient-to-b from-surface via-surface-bright to-surface">
         <div className="max-w-[1440px] mx-auto px-4 md:px-16 w-full py-16 md:py-24 relative z-10">

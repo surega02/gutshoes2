@@ -216,7 +216,7 @@ export default function Checkout() {
   }
 
   return (
-    <main className="pt-[72px] pb-16 min-h-screen bg-slate-50">
+    <main className="pt-[64px] pb-16 min-h-screen bg-slate-50">
       {/* 15-Minute Hold Timer Banner */}
       <div className="bg-amber-500 text-slate-950 font-bold py-3 px-4 shadow-sm">
         <div className="max-w-[1440px] mx-auto flex items-center justify-between text-xs md:text-sm">

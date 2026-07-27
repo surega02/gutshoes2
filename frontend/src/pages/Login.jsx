@@ -35,7 +35,7 @@ export default function Login() {
   };
 
   return (
-    <main className="pt-[72px] min-h-screen flex items-center justify-center px-4 py-16">
+    <main className="pt-[64px] min-h-screen flex items-center justify-center px-4 py-16">
       {/* Decorative background blobs */}
       <div className="fixed top-1/4 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary/5 blur-[150px] pointer-events-none" />
       <div className="fixed bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-tertiary/5 blur-[120px] pointer-events-none" />

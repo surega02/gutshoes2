@@ -63,7 +63,7 @@ export default function Navbar() {
       scrolled
         ? 'bg-white/90 backdrop-blur-md shadow-md border-b border-slate-200/80'
         : 'bg-white/70 backdrop-blur-sm border-b border-slate-200/50'
-    }`} style={{ height: '72px' }}>
+    }`} style={{ height: '64px' }}>
       <div className="flex justify-between items-center px-4 md:px-16 h-full w-full mx-auto max-w-[1440px]">
         
         {/* Brand Logo */}
