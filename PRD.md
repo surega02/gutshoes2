@@ -48,13 +48,15 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 ## 4. User Stories
 
 ### Buyer
-- As a buyer, I want to browse sneakers by brand/size/price so I can find what I want quickly.
+- As a buyer, I want a visually engaging Landing Page with clear value propositions, trust badges, and featured drops so I feel confident buying from GutShoes.
+- As a buyer, I want to browse sneakers by brand/size/price/condition (BNIB vs VNDS) so I can find what I want quickly.
 - As a buyer, I want to rotate a 360° view of a shoe so I can inspect it like I would in person.
 - As a buyer, I want to see a "Verified by GutShoes" badge and what that verification covers, so I trust the item's authenticity/condition.
 - As a buyer, I want to check size fit visually (AR, phase 2) so I reduce the risk of ordering the wrong size.
-- As a buyer, I want a simple fixed-price checkout with clear shipping cost and delivery estimate.
-- As a buyer, I want to pay via Pakasir-supported methods without leaving the site.
-- As a buyer, I want to track my order once shipped.
+- As a buyer, I want a 15-minute inventory hold when I start checkout so no one else buys the shoe while I am paying.
+- As a buyer, I want an easy Indonesian address selector (Province, City, District, Postal Code) and clear shipping cost estimates including courier tiers and insurance options.
+- As a buyer, I want to pay via Pakasir-supported methods (QRIS, Bank VA, E-Wallet) with an active payment timer.
+- As a buyer, I want to receive instant order updates and tracking numbers via WhatsApp.
 
 ### Consignor
 - As a consignor, I want to submit my shoe details/photos to the owner for listing.
@@ -66,6 +68,7 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 - As the admin, I want a checklist-driven verification workflow so I can move quickly and consistently.
 - As the admin, I want to upload/manage 360° image sets per listing.
 - As the admin, I want to see incoming orders, payment status, and generate shipping labels/handoffs to courier.
+- As the admin, I want automated WhatsApp notifications sent to buyers upon payment success and resi entry so I don't have to message customers manually.
 - As the admin, I want a dashboard of consignment items and their payout status.
 - As the admin, I want basic sales/inventory reporting to understand what's moving.
 
@@ -76,9 +79,10 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 ### 5.1 Product Catalog & Browsing
 | ID | Requirement | Priority |
 |---|---|---|
-| F-01 | Product listing pages with brand, size run, price, condition, inventory type (stock/consignment — internal, not necessarily shown to buyer) | Must (V1) |
-| F-02 | Search and filter by brand, size, price range, category | Must (V1) |
-| F-03 | Product detail page with description, condition notes, verification badge | Must (V1) |
+| F-01a | High-converting Landing Page featuring Hero Section, Verification Trust Banner, Hot Drops/Categories, and Customer Testimonials | Must (V1) |
+| F-01 | Product listing pages with brand, size run, price, condition (BNIB, VNDS, Pre-owned), inventory type, and real-time stock badge ("Stok Tinggal 1") | Must (V1) |
+| F-02 | Search and filter by brand, size, price range, condition, and sort by Newest, Price, and Popularity | Must (V1) |
+| F-03 | Product detail page with description, condition notes, verification badge, and size conversion chart | Must (V1) |
 | F-04 | Interactive 360° image viewer on product detail page | Must (V1) |
 | F-05 | AR try-on / size visualization on product detail page | Should (V2) |
 | F-06 | Related/similar product recommendations | Could (V2+) |
@@ -101,23 +105,24 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 ### 5.4 Checkout & Payments
 | ID | Requirement | Priority |
 |---|---|---|
-| F-14 | Fixed-price, buy-now checkout flow (no bidding/auction) | Must (V1) |
-| F-15 | Cart with single or multiple items | Must (V1) |
-| F-16 | Pakasir.com payment integration | Must (V1) |
-| F-17 | Order confirmation (on-site + email/notification) | Must (V1) |
+| F-14 | Fixed-price, buy-now checkout flow with an automatic **15-minute inventory hold timer** upon order draft creation | Must (V1) |
+| F-15 | Cart management with support for promo voucher / discount code entry | Must (V1) |
+| F-16 | Pakasir.com payment integration supporting QRIS, Bank Virtual Accounts, and E-Wallets with live countdown timer & auto-confirmation webhook | Must (V1) |
+| F-17 | Order confirmation page and instant order summary | Must (V1) |
+| F-17a | Indonesian Address Selector (Province → City/Regency → District → Postal Code) for accurate shipping calculation | Must (V1) |
 
 ### 5.5 Shipping & Fulfillment
 | ID | Requirement | Priority |
 |---|---|---|
-| F-18 | Courier selection at checkout (JNE, J&T, SiCepat) | Must (V1) |
-| F-19 | Shipping cost calculation based on destination/weight | Must (V1) |
+| F-18 | Courier selection at checkout with specific service tiers (JNE REG/YES, SiCepat BEST/GOKIL, J&T EZ) | Must (V1) |
+| F-19 | Shipping cost calculation based on destination/weight (default 1.5kg per pair with double box) + optional Shipping Insurance | Must (V1) |
 | F-20 | Order tracking number capture and buyer-facing tracking status | Must (V1) |
 
 ### 5.6 Admin Panel
 | ID | Requirement | Priority |
 |---|---|---|
 | F-21 | Listing management (create/edit/archive products, upload 360° image sets) | Must (V1) |
-| F-22 | Order management (view, update status, mark shipped) | Must (V1) |
+| F-22 | Order management (view, update status, enter tracking number, trigger automated WA resi notification) | Must (V1) |
 | F-23 | Consignment dashboard (items, consignors, payout status) | Must (V1) |
 | F-24 | Basic sales/inventory reporting | Should (V1 or V2) |
 | F-25 | Single admin authentication/login | Must (V1) |
@@ -128,6 +133,13 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 | F-26 | Buyer account registration/login (email or phone-based) | Must (V1) |
 | F-27 | Guest checkout (optional, reduces friction) | Should (V1) |
 | F-28 | Order history for logged-in buyers | Must (V1) |
+
+### 5.8 Notifications (Automated WhatsApp Gateway)
+| ID | Requirement | Priority |
+|---|---|---|
+| F-29 | Automated WhatsApp notification sent to buyer upon Order Creation (with Pakasir payment link & countdown timer) | Must (V1) |
+| F-30 | Automated WhatsApp notification sent to buyer upon Payment Success confirmation | Must (V1) |
+| F-31 | Automated WhatsApp notification sent to buyer upon Order Shipped (including courier name & tracking number) | Must (V1) |
 
 ---
 
@@ -141,6 +153,7 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 | NF-04 | The platform must be responsive (mobile, tablet, desktop) — mobile-first given target buyer behavior. |
 | NF-05 | Payment and order data must be handled securely (see SRS for technical detail). |
 | NF-06 | The system should be architected to support future regional/multi-language expansion without a rebuild. |
+| NF-07 | The platform must include dynamic SEO meta tags & Open Graph (OG) tags for product pages and Landing Page so product links shared on WhatsApp / Instagram render rich image & price previews. |
 
 ---
 

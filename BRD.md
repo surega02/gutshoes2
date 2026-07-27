@@ -61,13 +61,16 @@ The move away from Shopee is driven by a desire to own the customer relationship
 
 ### 5.1 In Scope (Business Scope)
 - A web-based marketplace for buying sneakers, general audience (not limited to a single niche or brand).
+- High-converting Landing Page to establish brand trust, display featured drops, and communicate the GutShoes verification process.
 - Support for two inventory ownership types: owned stock and consignment.
 - Fixed-price, buy-now purchasing (no auction or bidding).
+- Automatic inventory locking mechanism (15-minute hold timer upon checkout draft) to prevent double-selling on 1-of-1 sneaker pairs.
 - Self-verification process for every listed item, visible to buyers.
 - Interactive 360° product viewer for every listing (V1).
 - AR try-on / size visualization (V2, phased in after V1).
-- Integrated payment via Pakasir.com.
-- Integrated shipping via local couriers (JNE, J&T, SiCepat).
+- Integrated payment via Pakasir.com (QRIS, Bank Virtual Accounts, E-Wallets with automated callback handling).
+- Integrated shipping via local couriers (JNE, J&T, SiCepat) with service tiers, weight calculation, and optional shipping insurance.
+- Automated WhatsApp notifications for order lifecycle updates (payment link, payment confirmation, tracking number).
 - Solo-admin operational model (owner manages listings, verification, and consignment relationships).
 
 ### 5.2 Out of Scope (for now)
@@ -93,6 +96,9 @@ The move away from Shopee is driven by a desire to own the customer relationship
 | BR-08 | The platform must be operable by a single administrator without requiring a team. | Business is solo-operated. |
 | BR-09 | The platform must generate revenue via markup on resale price. | Confirmed monetization model. |
 | BR-10 | The platform must be built for a local-first buyer base while not architecturally blocking future regional expansion. | Matches target market answer. |
+| BR-11 | The platform must feature a high-converting Landing Page to establish brand trust, showcase featured drops, and communicate the verification process. | Essential for customer acquisition when transitioning away from third-party marketplaces. |
+| BR-12 | The platform must support automatic inventory locking (15-minute hold timer upon checkout draft) to prevent double-selling of unique 1-of-1 sneaker inventory. | Protects against inventory collision when multiple buyers attempt to purchase the same rare pair simultaneously. |
+| BR-13 | The platform must send automated transaction and delivery tracking notifications via WhatsApp. | Minimizes manual customer support and inquiry response workload for the solo admin. |
 
 ---
 
@@ -135,6 +141,7 @@ The move away from Shopee is driven by a desire to own the customer relationship
 | Self-verification is a single-person bottleneck | Slows listing velocity as volume grows | Consider verification workflow/checklist tooling in the admin panel to speed the process |
 | Consignment payout timing disputes | Consignor trust/friction | Define and document payout trigger clearly (e.g., on delivery confirmation) in PRD |
 | 360° photography adds per-listing production time | Slows time-to-list | Standardize a lightweight photography/turntable workflow early |
+| Inventory race condition / double selling on 1-of-1 sneaker stock | Customer dissatisfaction, refund manual work | Implement an automatic 15-minute inventory hold timer on order creation with background auto-release |
 
 ---
 
@@ -142,7 +149,7 @@ The move away from Shopee is driven by a desire to own the customer relationship
 
 | Phase | Business Focus |
 |---|---|
-| V1 | Launch core marketplace: browsing, fixed-price checkout, Pakasir payment, courier shipping, 360° viewer, visible verification badge, dual inventory (stock + consignment) handling |
+| V1 | Launch core marketplace: Landing Page, catalog browsing, fixed-price checkout with 15-min inventory lock, Pakasir payment (QRIS/VA/E-Wallet), courier shipping with service tiers/insurance, WhatsApp auto-notifications, 360° viewer, visible verification badge, dual inventory (stock + consignment) handling |
 | V2 | Add AR try-on/visualization, refine consignor experience, add order/consignment dashboards |
 | V3 | Regional expansion readiness, potential commission-based consignment, loyalty/retention features |
 
