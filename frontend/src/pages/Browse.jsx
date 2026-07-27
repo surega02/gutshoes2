@@ -20,6 +20,7 @@ export default function Browse() {
   const [maxPrice, setMaxPrice] = useState(25000000);
   const [sortBy, setSortBy] = useState('newest');
   const [searchTerm, setSearchTerm] = useState('');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   // Sync state with URL params
   useEffect(() => {
@@ -92,12 +93,14 @@ export default function Browse() {
     setSearchParams({});
   };
 
+  const hasActiveFilters = selectedBrands.length > 0 || selectedSizes.length > 0 || selectedConditions.length > 0 || searchTerm || maxPrice < 25000000;
+
   return (
     <main className="pt-16 pb-24 min-h-screen bg-background text-on-background font-body">
       <div className="max-w-7xl mx-auto px-6 md:px-12 pt-8">
         
         {/* Page Header */}
-        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-surface-dim pb-6">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-surface-dim pb-6">
           <div>
             <span className="font-label text-tertiary tracking-widest text-xs uppercase block mb-1 font-bold">ARCHIVAL VAULT</span>
             <h1 className="font-headline text-4xl text-on-surface mb-2 font-normal">Curated Collection</h1>
@@ -106,192 +109,243 @@ export default function Browse() {
             </p>
           </div>
 
-          {/* Quick Sort & Clear */}
-          <div className="flex items-center gap-3">
-            <span className="font-label text-xs uppercase text-on-surface-variant font-semibold">Urutkan:</span>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="bg-surface-container-highest text-on-surface rounded-full px-4 py-2 font-label text-xs outline-none cursor-pointer border border-outline-variant/20"
+          {/* Mobile Filter Toggle & Quick Sort */}
+          <div className="flex items-center gap-3 self-start md:self-auto">
+            <button
+              onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
+              className="lg:hidden bg-surface-container-high text-on-surface font-label text-xs font-bold px-4 py-2 rounded-full border border-outline-variant/20 flex items-center gap-1.5"
             >
-              <option value="newest">Paling Baru</option>
-              <option value="price_low">Harga: Terendah</option>
-              <option value="price_high">Harga: Tertinggi</option>
-            </select>
+              <span className="material-symbols-outlined text-sm">tune</span>
+              Filter {hasActiveFilters && '•'}
+            </button>
 
-            {(selectedBrands.length > 0 || selectedSizes.length > 0 || selectedConditions.length > 0 || searchTerm) && (
-              <button
-                onClick={clearAllFilters}
-                className="text-error font-label text-xs underline font-bold px-2 py-1"
+            <div className="flex items-center gap-2">
+              <span className="font-label text-xs uppercase text-on-surface-variant font-semibold hidden sm:inline">Urutkan:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-surface-container-highest text-on-surface rounded-full px-4 py-2 font-label text-xs outline-none cursor-pointer border border-outline-variant/20"
               >
-                Reset Filter
-              </button>
-            )}
+                <option value="newest">Paling Baru</option>
+                <option value="price_low">Harga: Terendah</option>
+                <option value="price_high">Harga: Tertinggi</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        {/* Filter Pills Section */}
-        <div className="mb-8 space-y-4 bg-surface-container-low p-6 rounded-2xl border border-outline-variant/15">
-          {/* Search Term Indicator */}
-          {searchTerm && (
-            <div className="flex items-center gap-2 mb-2">
-              <span className="font-label text-xs text-on-surface-variant font-bold">Kata Kunci:</span>
-              <span className="bg-primary text-on-primary text-xs px-3 py-1 rounded-full font-label flex items-center gap-1 font-bold">
-                "{searchTerm}"
-                <button onClick={() => setSearchTerm('')} className="ml-1 hover:text-white">✕</button>
-              </span>
-            </div>
-          )}
+        {/* 2-COLUMN SIDE-BY-SIDE LAYOUT */}
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          
+          {/* ─── LEFT SIDEBAR: FILTER PANEL ─── */}
+          <aside className={`w-full lg:w-72 flex-shrink-0 bg-surface-container-low p-6 rounded-2xl border border-outline-variant/15 space-y-6 ${
+            mobileFilterOpen ? 'block' : 'hidden lg:block'
+          } sticky top-24`}>
+            
+            <div className="flex items-center justify-between border-b border-surface-container pb-3">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary text-lg">tune</span>
+                <h3 className="font-headline font-bold text-base text-on-surface">Filter Katalog</h3>
+              </div>
 
-          {/* Brands Pills */}
-          <div>
-            <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Brand:</span>
-            <div className="flex flex-wrap gap-2">
-              {brands.map((b) => (
+              {hasActiveFilters && (
                 <button
-                  key={b}
-                  onClick={() => toggleBrand(b)}
-                  className={`px-4 py-1.5 rounded-full font-label text-xs transition-colors ${
-                    selectedBrands.includes(b)
-                      ? 'bg-primary text-on-primary font-bold'
-                      : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
-                  }`}
+                  onClick={clearAllFilters}
+                  className="text-error font-label text-[11px] underline font-bold"
                 >
-                  {b}
+                  Reset All
                 </button>
-              ))}
+              )}
             </div>
-          </div>
 
-          {/* Conditions Pills */}
-          <div>
-            <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Kondisi Sepatu:</span>
-            <div className="flex flex-wrap gap-2">
-              {['Deadstock / BNIB', 'New In Box', 'Pre-owned / VNDS'].map((cond) => (
-                <button
-                  key={cond}
-                  onClick={() => toggleCondition(cond)}
-                  className={`px-4 py-1.5 rounded-full font-label text-xs transition-colors ${
-                    selectedConditions.includes(cond)
-                      ? 'bg-tertiary text-on-tertiary font-bold'
-                      : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
-                  }`}
-                >
-                  {cond}
-                </button>
-              ))}
-            </div>
-          </div>
+            {/* Active Search Term */}
+            {searchTerm && (
+              <div>
+                <span className="font-label text-[10px] uppercase tracking-wider text-secondary font-bold block mb-1.5">Kata Kunci:</span>
+                <div className="flex items-center justify-between bg-primary/10 text-primary px-3 py-1.5 rounded-xl text-xs font-bold">
+                  <span className="truncate">"{searchTerm}"</span>
+                  <button onClick={() => setSearchTerm('')} className="ml-2 hover:text-error">✕</button>
+                </div>
+              </div>
+            )}
 
-          {/* Sizes Pills */}
-          {availableSizes.length > 0 && (
+            {/* Brand Filter */}
             <div>
-              <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Ukuran (EU):</span>
-              <div className="flex flex-wrap gap-1.5">
-                {availableSizes.map((sz) => (
-                  <button
-                    key={sz}
-                    onClick={() => toggleSize(sz)}
-                    className={`w-9 h-9 rounded-xl font-label text-xs flex items-center justify-center transition-colors ${
-                      selectedSizes.includes(sz)
+              <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Brand:</span>
+              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                {brands.map((b) => (
+                  <label
+                    key={b}
+                    onClick={() => toggleBrand(b)}
+                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-label cursor-pointer transition-colors ${
+                      selectedBrands.includes(b)
                         ? 'bg-primary text-on-primary font-bold'
-                        : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
+                        : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/15'
                     }`}
                   >
-                    {sz}
-                  </button>
+                    <span>{b}</span>
+                    {selectedBrands.includes(b) && <span className="material-symbols-outlined text-xs">check</span>}
+                  </label>
                 ))}
               </div>
             </div>
-          )}
-        </div>
 
-        {/* Product Catalog Bento Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="bg-surface-container-low p-6 rounded-2xl h-[380px] animate-pulse" />
-            ))}
-          </div>
-        ) : products.length === 0 ? (
-          <div className="text-center py-20 bg-surface-container-low rounded-3xl border border-outline-variant/20">
-            <span className="material-symbols-outlined text-5xl text-on-surface-variant mb-4">search_off</span>
-            <h3 className="font-headline text-2xl text-on-surface mb-2 font-bold">Produk Tidak Ditemukan</h3>
-            <p className="font-body text-on-surface-variant text-sm max-w-md mx-auto mb-6">
-              Tidak ada produk yang cocok dengan kombinasi filter Anda saat ini.
-            </p>
-            <button
-              onClick={clearAllFilters}
-              className="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-label text-xs tracking-wider uppercase font-bold"
-            >
-              Tampilkan Semua Sepatu
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {products.map((product) => {
-              const mainPhoto = product.media && product.media[0] ? product.media[0].file_url : 'https://placehold.co/600';
-              return (
-                <article
-                  key={product.id}
-                  onClick={() => navigate(`/product/${product.id}`)}
-                  className="group bg-surface-container-lowest rounded-2xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-outline-variant/20 shadow-sm cursor-pointer"
-                >
-                  <div className="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
-                    <img 
-                      className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500" 
-                      src={mainPhoto} 
-                      alt={product.name} 
-                    />
-                    
-                    {/* Condition Pill */}
-                    <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase tracking-wider border border-outline-variant/20">
-                      {product.condition}
-                    </div>
+            {/* Condition Filter */}
+            <div>
+              <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Kondisi Sepatu:</span>
+              <div className="space-y-1.5">
+                {['Deadstock / BNIB', 'New In Box', 'Pre-owned / VNDS'].map((cond) => (
+                  <label
+                    key={cond}
+                    onClick={() => toggleCondition(cond)}
+                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-label cursor-pointer transition-colors ${
+                      selectedConditions.includes(cond)
+                        ? 'bg-tertiary text-on-tertiary font-bold'
+                        : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/15'
+                    }`}
+                  >
+                    <span>{cond}</span>
+                    {selectedConditions.includes(cond) && <span className="material-symbols-outlined text-xs">check</span>}
+                  </label>
+                ))}
+              </div>
+            </div>
 
-                    {/* Stock badge */}
-                    <div className="absolute bottom-3 left-3 bg-on-surface text-surface text-[10px] font-label font-bold px-2 py-0.5 rounded-md">
-                      Size {product.size} EU
-                    </div>
-
-                    {/* Add to Cart Quick Action */}
+            {/* Size Filter Grid */}
+            {availableSizes.length > 0 && (
+              <div>
+                <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Ukuran (EU):</span>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {availableSizes.map((sz) => (
                     <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        addToCart(product);
-                      }}
-                      className="absolute bottom-3 right-3 w-9 h-9 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform"
-                      title="Tambah ke Keranjang"
+                      key={sz}
+                      onClick={() => toggleSize(sz)}
+                      className={`h-8 rounded-lg font-label text-xs flex items-center justify-center transition-colors ${
+                        selectedSizes.includes(sz)
+                          ? 'bg-primary text-on-primary font-bold'
+                          : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/15 font-medium'
+                      }`}
                     >
-                      <span className="material-symbols-outlined text-lg">add_shopping_bag</span>
+                      {sz}
                     </button>
-                  </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">{product.brand}</span>
-                      <h3 className="font-headline text-lg text-on-background group-hover:text-primary transition-colors font-semibold truncate mt-0.5 mb-2">
-                        {product.name}
-                      </h3>
-                    </div>
+            {/* Max Price Range Slider */}
+            <div>
+              <div className="flex justify-between items-center mb-1">
+                <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">Maksimal Harga:</span>
+                <span className="font-label text-xs font-bold text-primary">{formatIDR(maxPrice)}</span>
+              </div>
+              <input
+                type="range"
+                min={1000000}
+                max={25000000}
+                step={500000}
+                value={maxPrice}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="w-full accent-primary cursor-pointer"
+              />
+            </div>
+          </aside>
 
-                    <div className="pt-3 border-t border-surface-container flex items-center justify-between">
-                      <div>
-                        <span className="font-label text-[10px] uppercase text-on-surface-variant block">Harga Fix</span>
-                        <p className="font-headline text-base text-primary font-bold">{formatIDR(product.base_price)}</p>
+          {/* ─── RIGHT MAIN: PRODUCT GRID ─── */}
+          <div className="flex-1 w-full">
+            
+            {/* Results Count Header */}
+            <div className="mb-4 flex items-center justify-between text-xs text-on-surface-variant font-label">
+              <span>Menampilkan <strong className="text-on-surface font-bold">{products.length}</strong> pasang sepatu terverifikasi</span>
+            </div>
+
+            {loading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="bg-surface-container-low p-6 rounded-2xl h-[380px] animate-pulse" />
+                ))}
+              </div>
+            ) : products.length === 0 ? (
+              <div className="text-center py-20 bg-surface-container-low rounded-3xl border border-outline-variant/20">
+                <span className="material-symbols-outlined text-5xl text-on-surface-variant mb-4">search_off</span>
+                <h3 className="font-headline text-2xl text-on-surface mb-2 font-bold">Produk Tidak Ditemukan</h3>
+                <p className="font-body text-on-surface-variant text-sm max-w-md mx-auto mb-6">
+                  Tidak ada produk yang cocok dengan kombinasi filter Anda saat ini.
+                </p>
+                <button
+                  onClick={clearAllFilters}
+                  className="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-label text-xs tracking-wider uppercase font-bold"
+                >
+                  Tampilkan Semua Sepatu
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {products.map((product) => {
+                  const mainPhoto = product.media && product.media[0] ? product.media[0].file_url : 'https://placehold.co/600';
+                  return (
+                    <article
+                      key={product.id}
+                      onClick={() => navigate(`/product/${product.id}`)}
+                      className="group bg-surface-container-lowest rounded-2xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-outline-variant/20 shadow-sm cursor-pointer"
+                    >
+                      <div className="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+                        <img 
+                          className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500" 
+                          src={mainPhoto} 
+                          alt={product.name} 
+                        />
+                        
+                        {/* Condition Pill */}
+                        <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase tracking-wider border border-outline-variant/20">
+                          {product.condition}
+                        </div>
+
+                        {/* Stock badge */}
+                        <div className="absolute bottom-3 left-3 bg-on-surface text-surface text-[10px] font-label font-bold px-2 py-0.5 rounded-md">
+                          Size {product.size} EU
+                        </div>
+
+                        {/* Add to Cart Quick Action */}
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            addToCart(product);
+                          }}
+                          className="absolute bottom-3 right-3 w-9 h-9 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform"
+                          title="Tambah ke Keranjang"
+                        >
+                          <span className="material-symbols-outlined text-lg">add_shopping_bag</span>
+                        </button>
                       </div>
 
-                      <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-label font-bold border border-emerald-200">
-                        <span className="material-symbols-outlined text-[12px]">verified</span>
-                        VERIFIED
+                      <div className="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                          <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">{product.brand}</span>
+                          <h3 className="font-headline text-base text-on-background group-hover:text-primary transition-colors font-semibold truncate mt-0.5 mb-2">
+                            {product.name}
+                          </h3>
+                        </div>
+
+                        <div className="pt-3 border-t border-surface-container flex items-center justify-between">
+                          <div>
+                            <span className="font-label text-[10px] uppercase text-on-surface-variant block">Harga Fix</span>
+                            <p className="font-headline text-base text-primary font-bold">{formatIDR(product.base_price)}</p>
+                          </div>
+
+                          <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-label font-bold border border-emerald-200">
+                            <span className="material-symbols-outlined text-[12px]">verified</span>
+                            VERIFIED
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </main>
   );
