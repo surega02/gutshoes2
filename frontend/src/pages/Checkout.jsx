@@ -1,549 +1,498 @@
 import React, { useContext, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
-import { useNavigate, Link } from 'react-router-dom';
 import { formatIDR } from '../utils/currency';
 
 export default function Checkout() {
-  const { cart, removeFromCart, token, apiUrl } = useContext(CartContext);
+  const { cart, clearCart, user, apiUrl } = useContext(CartContext);
   const navigate = useNavigate();
 
-  // 15-minute Hold Timer countdown
+  // Form input states
+  const [formData, setFormData] = useState({
+    name: user ? user.name : '',
+    phone: '',
+    address: '',
+    province_id: '31', // DKI Jakarta default
+    city_id: '3171', // Jakarta Selatan default
+    district_id: '3171010',
+    postal_code: '12110',
+    courier: 'JNE',
+    courier_service: 'REG',
+    insurance: true,
+    payment_channel: 'qris',
+    voucher_code: '',
+  });
+
+  // Shipping & Voucher calculation states
+  const [shippingRates, setShippingRates] = useState([]);
+  const [shippingCost, setShippingCost] = useState(25000);
+  const [insuranceCost, setInsuranceCost] = useState(0);
+  const [voucherDiscount, setVoucherDiscount] = useState(0);
+  const [voucherError, setVoucherError] = useState('');
+  const [voucherSuccess, setVoucherSuccess] = useState('');
+  const [validatingVoucher, setValidatingVoucher] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+
+  // 15-Minute Countdown Timer
   const [timeLeft, setTimeLeft] = useState(15 * 60);
 
   useEffect(() => {
-    if (timeLeft <= 0) return;
     const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, []);
 
   const formatTimer = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    address: '',
-    province: 'DKI Jakarta',
-    city: 'Jakarta Selatan',
-    district: 'Kebayoran Baru',
-    postalCode: '12190',
-    phone: '',
-  });
+  // Calculate Cart Subtotal
+  const subtotal = cart.reduce((acc, item) => acc + parseFloat(item.base_price || 0), 0);
 
-  const [courierOptions, setCourierOptions] = useState([]);
-  const [selectedCourier, setSelectedCourier] = useState('JNE');
-  const [selectedService, setSelectedService] = useState('REG');
-  const [includeInsurance, setIncludeInsurance] = useState(false);
-  const [shippingCost, setShippingCost] = useState(20000);
-  const [insuranceCost, setInsuranceCost] = useState(0);
-  const [loadingRates, setLoadingRates] = useState(false);
-
-  // Voucher states
-  const [voucherCode, setVoucherCode] = useState('');
-  const [appliedVoucher, setAppliedVoucher] = useState(null);
-  const [voucherDiscount, setVoucherDiscount] = useState(0);
-  const [voucherError, setVoucherError] = useState('');
-  const [validatingVoucher, setValidatingVoucher] = useState(false);
-
-  // Payment channel
-  const [paymentChannel, setPaymentChannel] = useState('qris');
-
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-
-  // Subtotal
-  const subtotal = cart.reduce((sum, item) => sum + parseFloat(item.base_price), 0);
+  // Calculate Insurance (0.2% subtotal)
+  useEffect(() => {
+    if (formData.insurance) {
+      setInsuranceCost(Math.round(subtotal * 0.002));
+    } else {
+      setInsuranceCost(0);
+    }
+  }, [formData.insurance, subtotal]);
 
   // Fetch Shipping Rates
   useEffect(() => {
-    if (formData.city && formData.postalCode && cart.length > 0) {
-      setLoadingRates(true);
-      fetch(`${apiUrl}/checkout/rates`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          city_id: formData.city,
-          weight_grams: cart.length * 1500,
-          subtotal: subtotal,
-          include_insurance: includeInsurance,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.rates && data.rates.length > 0) {
-            setCourierOptions(data.rates);
-            setInsuranceCost(data.insurance_cost || 0);
+    if (cart.length === 0) return;
 
-            // Auto-select rate match
-            const matchedRate = data.rates.find(
-              (r) => r.courier === selectedCourier && r.service === selectedService
-            ) || data.rates[0];
-
-            setSelectedCourier(matchedRate.courier);
-            setSelectedService(matchedRate.service);
-            setShippingCost(matchedRate.cost);
+    fetch(`${apiUrl}/checkout/rates`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        origin_city_id: '3171',
+        destination_city_id: formData.city_id,
+        weight: cart.length * 1000,
+        courier: formData.courier,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.rates && Array.isArray(data.rates)) {
+          setShippingRates(data.rates);
+          const matched = data.rates.find((r) => r.service === formData.courier_service) || data.rates[0];
+          if (matched) {
+            setShippingCost(matched.cost);
+            setFormData((prev) => ({ ...prev, courier_service: matched.service }));
           }
-        })
-        .catch((err) => console.error('Error fetching rates:', err))
-        .finally(() => setLoadingRates(false));
-    }
-  }, [formData.city, formData.postalCode, includeInsurance, subtotal, cart.length, apiUrl]);
+        }
+      })
+      .catch(console.error);
+  }, [formData.city_id, formData.courier, cart.length, apiUrl]);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  // Handle Voucher Code Validation
+  const handleValidateVoucher = async () => {
+    if (!formData.voucher_code.trim()) return;
 
-  const handleRateSelect = (courier, service, cost) => {
-    setSelectedCourier(courier);
-    setSelectedService(service);
-    setShippingCost(cost);
-  };
-
-  const handleApplyVoucher = async () => {
-    if (!voucherCode.trim()) return;
     setValidatingVoucher(true);
     setVoucherError('');
+    setVoucherSuccess('');
 
     try {
       const res = await fetch(`${apiUrl}/vouchers/validate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          code: voucherCode,
+          code: formData.voucher_code,
           subtotal: subtotal,
         }),
       });
 
       const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.message || 'Voucher tidak valid.');
+      if (res.ok && data.valid) {
+        setVoucherDiscount(data.discount_amount);
+        setVoucherSuccess(`Voucher Berhasil! Diskon ${formatIDR(data.discount_amount)}`);
+      } else {
+        setVoucherError(data.message || 'Kode voucher tidak valid.');
+        setVoucherDiscount(0);
       }
-
-      setAppliedVoucher(data);
-      setVoucherDiscount(data.discount_amount);
-      setVoucherError('');
     } catch (err) {
-      setVoucherError(err.message);
-      setAppliedVoucher(null);
-      setVoucherDiscount(0);
+      setVoucherError('Gagal memvalidasi voucher.');
     } finally {
       setValidatingVoucher(false);
     }
   };
 
-  const grandTotal = Math.max(0, subtotal + shippingCost + insuranceCost - voucherDiscount);
+  // Grand Total Calculation
+  const totalCost = Math.max(0, subtotal + shippingCost + insuranceCost - voucherDiscount);
 
+  // Handle Order Placement
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
 
-    if (!formData.firstName || !formData.address || !formData.city || !formData.postalCode) {
-      setErrorMessage('Harap lengkapi formulir pengiriman.');
-      return;
-    }
-
-    setSubmitting(true);
-    setErrorMessage('');
-
+    setPlacingOrder(true);
     try {
-      const response = await fetch(`${apiUrl}/checkout/place`, {
+      const payload = {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        province_id: formData.province_id,
+        city_id: formData.city_id,
+        district_id: formData.district_id,
+        postal_code: formData.postal_code,
+        courier: formData.courier,
+        courier_service: formData.courier_service,
+        shipping_cost: shippingCost,
+        shipping_insurance: formData.insurance,
+        payment_channel: formData.payment_channel,
+        voucher_code: formData.voucher_code,
+        items: cart.map((item) => ({ product_id: item.id })),
+      };
+
+      const res = await fetch(`${apiUrl}/checkout/place`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+          ...(localStorage.getItem('token') ? { Authorization: `Bearer ${localStorage.getItem('token')}` } : {}),
         },
-        body: JSON.stringify({
-          shipping_name: `${formData.firstName} ${formData.lastName}`.trim(),
-          shipping_address: `${formData.address}, ${formData.district}`,
-          shipping_city: formData.city,
-          shipping_postal_code: formData.postalCode,
-          province_id: formData.province,
-          city_id: formData.city,
-          district_id: formData.district,
-          courier: selectedCourier,
-          courier_service: selectedService,
-          include_insurance: includeInsurance,
-          payment_channel: paymentChannel,
-          voucher_code: appliedVoucher ? appliedVoucher.code : null,
-          items: cart.map((item) => ({ id: item.id })),
-        }),
+        body: JSON.stringify(payload),
       });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Gagal memproses pesanan.');
+      if (res.ok && data.order) {
+        clearCart();
+        navigate(`/checkout/success?order_id=${data.order.id}`);
+      } else {
+        alert(data.message || 'Gagal memproses pesanan.');
       }
-
-      // Redirect to Pakasir Simulator
-      window.location.href = data.payment.payment_url;
-
     } catch (err) {
-      setErrorMessage(err.message);
+      alert('Terjadi kesalahan koneksi.');
     } finally {
-      setSubmitting(false);
+      setPlacingOrder(false);
     }
   };
 
   if (cart.length === 0) {
     return (
-      <main className="pt-[72px] min-h-screen flex items-center justify-center px-4 py-16">
-        <div className="bg-white max-w-md mx-auto p-10 rounded-2xl text-center border border-slate-200 shadow-sm">
-          <span className="material-symbols-outlined text-[72px] text-slate-300 block mb-4">shopping_bag</span>
-          <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Keranjang Anda Kosong</h2>
-          <p className="text-sm text-slate-500 mb-8">Pilih sepatu favorit Anda di katalog GutShoes terlebih dahulu.</p>
-          <Link 
-            to="/browse"
-            className="inline-flex items-center gap-2 bg-secondary text-white font-bold px-8 py-3.5 rounded-xl hover:bg-secondary/90 transition-all text-sm"
-          >
-            <span className="material-symbols-outlined text-[18px]">storefront</span>
-            Lihat Katalog Sepatu
-          </Link>
-        </div>
+      <main className="pt-24 pb-32 min-h-screen bg-background flex flex-col items-center justify-center text-center px-6">
+        <span className="material-symbols-outlined text-6xl text-on-surface-variant mb-4">shopping_bag</span>
+        <h1 className="font-headline text-3xl text-on-surface mb-2 font-semibold">Keranjang Belanja Anda Kosong</h1>
+        <p className="font-body text-on-surface-variant text-sm max-w-md mb-8">
+          Belum ada sepatu langka yang ditambahkan. Jelajahi vault kami sekarang!
+        </p>
+        <button
+          onClick={() => navigate('/browse')}
+          className="bg-gradient-to-r from-primary to-primary-container text-on-primary px-8 py-3.5 rounded-xl font-label text-xs uppercase tracking-wider font-bold shadow-sm hover:opacity-90"
+        >
+          Jelajahi Katalog Sepatu
+        </button>
       </main>
     );
   }
 
   return (
-    <main className="pt-[64px] pb-16 min-h-screen bg-slate-50">
-      {/* 15-Minute Hold Timer Banner */}
-      <div className="bg-amber-500 text-slate-950 font-bold py-3 px-4 shadow-sm">
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between text-xs md:text-sm">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-lg animate-bounce">timer</span>
-            <span>INVENTORY LOCK: Stok sepatu Anda dikunci selama 15 menit agar tidak diambil pembeli lain!</span>
-          </div>
-          <div className="bg-slate-950 text-amber-400 font-extrabold px-3 py-1 rounded-md tracking-wider text-sm">
-            {formatTimer(timeLeft)}
-          </div>
+    <main className="max-w-6xl mx-auto px-6 pt-24 pb-32 bg-background text-on-background font-body">
+      
+      {/* Header & 15-Min Timer Pill */}
+      <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-surface-dim pb-6">
+        <div>
+          <h1 className="font-headline text-4xl lg:text-5xl font-semibold tracking-tight text-on-surface mb-2">Secure Checkout</h1>
+          <p className="font-body text-on-surface-variant max-w-lg text-sm leading-relaxed">
+            Tinjau pilihan sepatu langka Anda dan masukkan alamat pengiriman untuk penguncian stok 15 menit.
+          </p>
+        </div>
+
+        <div className="bg-surface-container-high px-4 py-2 rounded-full inline-flex items-center gap-2 w-fit self-start md:self-auto border border-outline-variant/20">
+          <span className="material-symbols-outlined text-tertiary text-sm">timer</span>
+          <span className="font-label text-xs uppercase tracking-widest text-on-surface-variant font-medium">Stok Terkunci:</span>
+          <span className="font-label font-bold text-tertiary text-sm">{formatTimer(timeLeft)}</span>
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 md:px-16 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+        
+        {/* Left Column: Coordinates, Logistics & Payment */}
+        <div className="lg:col-span-7 flex flex-col gap-10">
           
-          {/* Left Column: Form Details */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* 1. Address Selector */}
-            <section className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-3 mb-6 pb-3 border-b border-slate-100">
-                <span className="material-symbols-outlined text-secondary text-2xl">location_on</span>
-                <h2 className="text-lg font-bold text-slate-900">Alamat Pengiriman (Indonesia)</h2>
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Nama Depan</label>
-                  <input 
-                    type="text" 
-                    name="firstName"
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20 focus:border-secondary" 
-                    placeholder="Budi" 
-                  />
-                </div>
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Nama Belakang</label>
-                  <input 
-                    type="text" 
-                    name="lastName"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20 focus:border-secondary" 
-                    placeholder="Santoso" 
-                  />
-                </div>
-                <div className="col-span-2">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
-                  <input 
-                    type="text" 
-                    name="address"
-                    value={formData.address}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20 focus:border-secondary" 
-                    placeholder="Jl. Jendral Sudirman No. 45, RT 02 / RW 05" 
-                  />
-                </div>
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Provinsi</label>
-                  <select
-                    name="province"
-                    value={formData.province}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20"
-                  >
-                    <option value="DKI Jakarta">DKI Jakarta</option>
-                    <option value="Jawa Barat">Jawa Barat</option>
-                    <option value="Jawa Tengah">Jawa Tengah</option>
-                    <option value="Jawa Timur">Jawa Timur</option>
-                    <option value="Banten">Banten</option>
-                  </select>
-                </div>
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Kota / Kabupaten</label>
-                  <input 
-                    type="text" 
-                    name="city"
-                    value={formData.city}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20" 
-                    placeholder="Jakarta Selatan" 
-                  />
-                </div>
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Kecamatan</label>
-                  <input 
-                    type="text" 
-                    name="district"
-                    value={formData.district}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20" 
-                    placeholder="Kebayoran Baru" 
-                  />
-                </div>
-                <div className="col-span-2 md:col-span-1">
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Kode Pos</label>
-                  <input 
-                    type="text" 
-                    name="postalCode"
-                    value={formData.postalCode}
-                    onChange={handleInputChange}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:ring-2 focus:ring-secondary/20" 
-                    placeholder="12190" 
-                  />
-                </div>
-              </div>
-            </section>
+          {/* Step 1: Shipping Coordinates */}
+          <section className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/20 shadow-sm space-y-6">
+            <h2 className="font-headline text-2xl text-on-surface flex items-center gap-3 border-b border-surface-container pb-4 font-semibold">
+              <span className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label font-bold text-primary">1</span>
+              Alamat Pengiriman (Shipping Coordinates)
+            </h2>
 
-            {/* 2. Courier Selection & Service Tiers */}
-            <section className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-3 mb-6 pb-3 border-b border-slate-100">
-                <span className="material-symbols-outlined text-secondary text-2xl">local_shipping</span>
-                <h2 className="text-lg font-bold text-slate-900">Metode Pengiriman & Kurir</h2>
-              </div>
-              
-              {loadingRates ? (
-                <div className="text-center py-8">
-                  <span className="material-symbols-outlined text-secondary animate-spin text-2xl">progress_activity</span>
-                  <p className="text-xs text-slate-500 mt-2">Menghitung kalkulasi ongkir...</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {courierOptions.map((rate, idx) => {
-                    const isSelected = selectedCourier === rate.courier && selectedService === rate.service;
-                    return (
-                      <div 
-                        key={idx}
-                        onClick={() => handleRateSelect(rate.courier, rate.service, rate.cost)}
-                        className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between ${
-                          isSelected ? 'border-secondary bg-secondary/5' : 'border-slate-200 hover:border-slate-300'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <input 
-                            type="radio" 
-                            checked={isSelected}
-                            onChange={() => {}}
-                            className="text-secondary focus:ring-secondary"
-                          />
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-sm text-slate-900">{rate.name}</span>
-                              <span className="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full">
-                                {rate.tag}
-                              </span>
-                            </div>
-                            <span className="text-xs text-slate-500">Estimasi Tiba: {rate.etd}</span>
-                          </div>
-                        </div>
-                        <span className="font-extrabold text-sm text-secondary">{formatIDR(rate.cost)}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Shipping Insurance Checkbox */}
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input 
-                    type="checkbox"
-                    checked={includeInsurance}
-                    onChange={(e) => setIncludeInsurance(e.target.checked)}
-                    className="rounded text-secondary focus:ring-secondary w-4 h-4"
-                  />
-                  <div>
-                    <span className="text-xs font-bold text-slate-800">Proteksi Asuransi Pengiriman (0.2%)</span>
-                    <p className="text-[10px] text-slate-400">Garansi ganti rugi 100% jika terjadi kehilangan di jalan.</p>
-                  </div>
-                </label>
-                <span className="text-xs font-bold text-slate-700">{formatIDR(insuranceCost)}</span>
-              </div>
-            </section>
-
-            {/* 3. Pakasir Payment Channels */}
-            <section className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex items-center gap-3 mb-6 pb-3 border-b border-slate-100">
-                <span className="material-symbols-outlined text-secondary text-2xl">account_balance_wallet</span>
-                <h2 className="text-lg font-bold text-slate-900">Pembayaran Online (Pakasir.com)</h2>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {[
-                  { id: 'qris', name: 'QRIS All Payment', sub: 'GoPay, ShopeePay, Dana, BCA Mobile' },
-                  { id: 'va_bca', name: 'Virtual Account BCA', sub: 'Transfer Otomatis 24 Jam' },
-                  { id: 'ewallet', name: 'E-Wallet Instant', sub: 'Ovo / Dana Direct Debit' },
-                ].map((ch) => (
-                  <div
-                    key={ch.id}
-                    onClick={() => setPaymentChannel(ch.id)}
-                    className={`p-4 rounded-xl border-2 cursor-pointer transition-all ${
-                      paymentChannel === ch.id ? 'border-secondary bg-secondary/5' : 'border-slate-200 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-bold text-xs text-slate-900">{ch.name}</span>
-                      <input 
-                        type="radio" 
-                        checked={paymentChannel === ch.id} 
-                        onChange={() => {}} 
-                        className="text-secondary focus:ring-secondary"
-                      />
-                    </div>
-                    <p className="text-[10px] text-slate-500">{ch.sub}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-
-          {/* Right Column: Rincian Pesanan & Voucher */}
-          <aside className="lg:col-span-5 space-y-6">
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-              <h3 className="font-bold text-base text-slate-900 mb-4 pb-3 border-b border-slate-100">Rincian Sepatu ({cart.length})</h3>
-
-              <div className="space-y-4 mb-6 max-h-60 overflow-y-auto pr-1">
-                {cart.map((item) => {
-                  const img = item.media && item.media[0] ? item.media[0].file_url : 'https://placehold.co/600';
-                  return (
-                    <div key={item.id} className="flex gap-3 items-center">
-                      <img className="w-14 h-14 object-contain rounded-lg bg-slate-50 p-1 border border-slate-100" src={img} alt={item.name} />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-bold text-xs text-slate-900 truncate">{item.name}</h4>
-                        <p className="text-[10px] text-slate-500">Size: {item.size} EU | {item.condition}</p>
-                        <p className="font-bold text-xs text-secondary mt-0.5">{formatIDR(item.base_price)}</p>
-                      </div>
-                      <button 
-                        onClick={() => removeFromCart(item.id)}
-                        className="text-slate-400 hover:text-red-500 p-1"
-                      >
-                        <span className="material-symbols-outlined text-base">delete</span>
-                      </button>
-                    </div>
-                  );
-                })}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Nama Penerima</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="Contoh: Budi Santoso"
+                  className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-xs text-on-surface font-medium focus:ring-2 focus:ring-primary/20 outline-none"
+                />
               </div>
 
-              {/* Voucher Code Form */}
-              <div className="mb-6 pt-4 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-700 mb-2">Punya Kode Voucher?</label>
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    value={voucherCode}
-                    onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                    placeholder="Contoh: WELCOME10"
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold uppercase focus:ring-2 focus:ring-secondary/20"
-                  />
-                  <button 
-                    type="button"
-                    onClick={handleApplyVoucher}
-                    disabled={validatingVoucher}
-                    className="bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-slate-800"
-                  >
-                    {validatingVoucher ? 'Cek...' : 'Pakai'}
-                  </button>
-                </div>
-                {appliedVoucher && (
-                  <p className="text-xs font-bold text-emerald-600 mt-2 flex items-center gap-1">
-                    <span className="material-symbols-outlined text-sm">check_circle</span>
-                    Voucher {appliedVoucher.code} terpasang! Diskon {formatIDR(voucherDiscount)}
-                  </p>
-                )}
-                {voucherError && (
-                  <p className="text-xs font-bold text-red-500 mt-2">{voucherError}</p>
-                )}
+              <div>
+                <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">No. WhatsApp / HP</label>
+                <input
+                  type="tel"
+                  required
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="Contoh: 081234567890"
+                  className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-xs text-on-surface font-medium focus:ring-2 focus:ring-primary/20 outline-none"
+                />
               </div>
-
-              {/* Subtotal Calculation */}
-              <div className="space-y-2 text-xs text-slate-600 pt-4 border-t border-slate-100">
-                <div className="flex justify-between">
-                  <span>Subtotal Produk</span>
-                  <span className="font-bold text-slate-900">{formatIDR(subtotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>Ongkos Kirim ({selectedCourier} {selectedService})</span>
-                  <span className="font-bold text-slate-900">{formatIDR(shippingCost)}</span>
-                </div>
-                {includeInsurance && (
-                  <div className="flex justify-between text-emerald-700 font-medium">
-                    <span>Asuransi Pengiriman</span>
-                    <span>{formatIDR(insuranceCost)}</span>
-                  </div>
-                )}
-                {voucherDiscount > 0 && (
-                  <div className="flex justify-between text-emerald-600 font-bold">
-                    <span>Potongan Voucher</span>
-                    <span>-{formatIDR(voucherDiscount)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between items-center pt-3 border-t border-slate-200 text-base font-extrabold text-slate-900">
-                  <span>Total Bayar</span>
-                  <span className="text-secondary text-xl">{formatIDR(grandTotal)}</span>
-                </div>
-              </div>
-
-              {errorMessage && (
-                <div className="mt-4 p-3 bg-red-50 text-red-600 text-xs font-bold rounded-xl border border-red-200">
-                  {errorMessage}
-                </div>
-              )}
-
-              {/* Submit Order Button */}
-              <button 
-                onClick={handlePlaceOrder}
-                disabled={submitting}
-                className="w-full mt-6 bg-secondary text-white font-bold text-sm py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-secondary/90 active:scale-95 transition-all shadow-md cursor-pointer disabled:opacity-50"
-              >
-                {submitting ? (
-                  <>
-                    <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
-                    MEMPROSES PESANAN...
-                  </>
-                ) : (
-                  <>
-                    BAYAR SEKARANG VIA PAKASIR
-                    <span className="material-symbols-outlined text-lg">arrow_forward</span>
-                  </>
-                )}
-              </button>
             </div>
-          </aside>
+
+            <div>
+              <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Alamat Lengkap</label>
+              <textarea
+                required
+                rows={3}
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder="Jl. Senopati No. 45, RT 02/RW 03, Kebayoran Baru..."
+                className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl p-3 text-xs text-on-surface font-medium focus:ring-2 focus:ring-primary/20 outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Kota / Kabupaten</label>
+                <select
+                  value={formData.city_id}
+                  onChange={(e) => setFormData({ ...formData, city_id: e.target.value })}
+                  className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-xs text-on-surface font-bold outline-none cursor-pointer"
+                >
+                  <option value="3171">Jakarta Selatan (3171)</option>
+                  <option value="3173">Jakarta Barat (3173)</option>
+                  <option value="3174">Jakarta Utara (3174)</option>
+                  <option value="3273">Kota Bandung (3273)</option>
+                  <option value="3578">Kota Surabaya (3578)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Kode Pos</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.postal_code}
+                  onChange={(e) => setFormData({ ...formData, postal_code: e.target.value })}
+                  placeholder="12110"
+                  className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-4 py-3 text-xs text-on-surface font-medium focus:ring-2 focus:ring-primary/20 outline-none"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Step 2: Logistics & Protection */}
+          <section className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/20 shadow-sm space-y-6">
+            <h2 className="font-headline text-2xl text-on-surface flex items-center gap-3 border-b border-surface-container pb-4 font-semibold">
+              <span className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label font-bold text-primary">2</span>
+              Ekspedisi & Asuransi Pengiriman
+            </h2>
+
+            <div className="grid grid-cols-3 gap-3">
+              {['JNE', 'SiCepat', 'J&T'].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, courier: c })}
+                  className={`py-3 rounded-xl font-label text-xs font-bold border transition-colors ${
+                    formData.courier === c
+                      ? 'bg-primary text-on-primary border-primary shadow-sm'
+                      : 'bg-surface-container-low text-on-surface border-outline-variant/30 hover:bg-surface-container-high'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+
+            {shippingRates.length > 0 && (
+              <div>
+                <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-2">Pilih Layanan Kurir:</label>
+                <div className="space-y-2">
+                  {shippingRates.map((rate) => (
+                    <label
+                      key={rate.service}
+                      className={`flex items-center justify-between p-3 rounded-xl border cursor-pointer transition-colors ${
+                        formData.courier_service === rate.service
+                          ? 'bg-primary/5 border-primary text-primary font-bold'
+                          : 'bg-surface-container-low border-outline-variant/20 text-on-surface'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 text-xs">
+                        <input
+                          type="radio"
+                          name="courier_service"
+                          value={rate.service}
+                          checked={formData.courier_service === rate.service}
+                          onChange={() => {
+                            setFormData({ ...formData, courier_service: rate.service });
+                            setShippingCost(rate.cost);
+                          }}
+                        />
+                        <span>{rate.service} ({rate.etd})</span>
+                      </div>
+                      <span className="font-headline text-xs font-bold">{formatIDR(rate.cost)}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Insurance Checkbox */}
+            <label className="flex items-start gap-3 p-4 bg-surface-container-low rounded-xl border border-outline-variant/20 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.insurance}
+                onChange={(e) => setFormData({ ...formData, insurance: e.target.checked })}
+                className="mt-0.5"
+              />
+              <div className="text-xs">
+                <span className="font-label font-bold text-on-surface block">Proteksi Asuransi Pengiriman (+0.2% Total Sepatu)</span>
+                <span className="text-on-surface-variant">Menjamin ganti rugi 100% jika terjadi kehilangan/kerusakan fisik saat kurir mengantar.</span>
+              </div>
+            </label>
+          </section>
+
+          {/* Step 3: Payment Method (Pakasir) */}
+          <section className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 border border-outline-variant/20 shadow-sm space-y-6">
+            <h2 className="font-headline text-2xl text-on-surface flex items-center gap-3 border-b border-surface-container pb-4 font-semibold">
+              <span className="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label font-bold text-primary">3</span>
+              Metode Pembayaran (Pakasir Payment Gateway)
+            </h2>
+
+            <div className="space-y-3">
+              {[
+                { id: 'qris', label: 'QRIS All Payment', desc: 'Scan via GoPay, OVO, ShopeePay, DANA, BCA Mobile' },
+                { id: 'va_bca', label: 'Virtual Account BCA', desc: 'Pembayaran otomatis 24/7 via Mobile Banking / ATM' },
+                { id: 'ewallet', label: 'E-Wallet Instant', desc: 'Konfirmasi instan ke dompet digital pilihan Anda' },
+              ].map((channel) => (
+                <label
+                  key={channel.id}
+                  className={`flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-colors ${
+                    formData.payment_channel === channel.id
+                      ? 'bg-primary/5 border-primary'
+                      : 'bg-surface-container-low border-outline-variant/20'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="payment_channel"
+                      value={channel.id}
+                      checked={formData.payment_channel === channel.id}
+                      onChange={() => setFormData({ ...formData, payment_channel: channel.id })}
+                    />
+                    <div>
+                      <h4 className="font-headline text-sm font-bold text-on-surface">{channel.label}</h4>
+                      <p className="font-body text-xs text-on-surface-variant">{channel.desc}</p>
+                    </div>
+                  </div>
+                  <span className="material-symbols-outlined text-primary text-xl">payments</span>
+                </label>
+              ))}
+            </div>
+          </section>
         </div>
-      </div>
+
+        {/* Right Column: Order Summary & Place Order CTA */}
+        <div className="lg:col-span-5">
+          <div className="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 space-y-6 border border-outline-variant/20 shadow-sm sticky top-24">
+            <h2 className="font-headline text-2xl text-on-surface font-semibold border-b border-surface-container pb-4">
+              Ringkasan Pesanan
+            </h2>
+
+            {/* Cart Items List */}
+            <div className="space-y-4 max-h-60 overflow-y-auto pr-1">
+              {cart.map((item) => {
+                const img = item.media && item.media[0] ? item.media[0].file_url : 'https://placehold.co/200';
+                return (
+                  <div key={item.id} className="flex gap-3 items-center">
+                    <img className="w-14 h-14 object-contain bg-surface-container rounded-xl p-2" src={img} alt={item.name} />
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-headline text-xs font-bold text-on-surface truncate">{item.name}</h4>
+                      <span className="font-label text-[10px] text-on-surface-variant block">Size {item.size} EU</span>
+                      <span className="font-headline text-xs font-bold text-primary">{formatIDR(item.base_price)}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Voucher Form */}
+            <div className="pt-4 border-t border-surface-container">
+              <label className="block font-label text-[10px] uppercase tracking-widest text-secondary font-bold mb-1">Kode Voucher Diskon</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={formData.voucher_code}
+                  onChange={(e) => setFormData({ ...formData, voucher_code: e.target.value.toUpperCase() })}
+                  placeholder="Contoh: WELCOME10"
+                  className="flex-1 bg-surface-container-low border border-outline-variant/30 rounded-xl px-3 py-2 text-xs text-on-surface font-bold uppercase outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleValidateVoucher}
+                  disabled={validatingVoucher}
+                  className="bg-surface-container-high text-on-surface font-label text-xs font-bold px-4 py-2 rounded-xl hover:bg-surface-dim transition-colors"
+                >
+                  {validatingVoucher ? 'Cek...' : 'Klaim'}
+                </button>
+              </div>
+              {voucherSuccess && <p className="text-[11px] text-emerald-600 font-bold mt-1.5">{voucherSuccess}</p>}
+              {voucherError && <p className="text-[11px] text-error font-bold mt-1.5">{voucherError}</p>}
+            </div>
+
+            {/* Price Calculations */}
+            <div className="space-y-2.5 pt-4 border-t border-surface-container text-xs font-body">
+              <div className="flex justify-between text-on-surface-variant">
+                <span>Subtotal Sepatu</span>
+                <span className="font-semibold text-on-surface">{formatIDR(subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-on-surface-variant">
+                <span>Ongkos Kirim ({formData.courier})</span>
+                <span className="font-semibold text-on-surface">{formatIDR(shippingCost)}</span>
+              </div>
+              {formData.insurance && (
+                <div className="flex justify-between text-on-surface-variant">
+                  <span>Asuransi (0.2%)</span>
+                  <span className="font-semibold text-on-surface">{formatIDR(insuranceCost)}</span>
+                </div>
+              )}
+              {voucherDiscount > 0 && (
+                <div className="flex justify-between text-emerald-600 font-bold">
+                  <span>Diskon Voucher</span>
+                  <span>-{formatIDR(voucherDiscount)}</span>
+                </div>
+              )}
+
+              <div className="flex justify-between text-sm font-headline font-bold text-on-surface pt-3 border-t border-surface-container">
+                <span>Total Pembayaran</span>
+                <span className="text-primary text-xl font-bold">{formatIDR(totalCost)}</span>
+              </div>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={placingOrder}
+              className="w-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-label text-xs uppercase tracking-wider font-bold py-4 rounded-xl shadow-md hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <span className="material-symbols-outlined text-lg">lock</span>
+              {placingOrder ? 'Memproses Pesanan...' : 'BAYAR DENGAN PAKASIR'}
+            </button>
+          </div>
+        </div>
+      </form>
     </main>
   );
 }

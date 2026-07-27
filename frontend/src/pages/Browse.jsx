@@ -1,87 +1,84 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 import { formatIDR } from '../utils/currency';
 
 export default function Browse() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { addToCart, apiUrl } = useContext(CartContext);
-  
+
   const [products, setProducts] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [sizes, setSizes] = useState([]);
+  const [availableSizes, setAvailableSizes] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
+  // Filters state
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedSizes, setSelectedSizes] = useState([]);
   const [selectedConditions, setSelectedConditions] = useState([]);
   const [maxPrice, setMaxPrice] = useState(25000000);
-  const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('newest');
+  const [searchTerm, setSearchTerm] = useState('');
 
-  // Read initial query params
+  // Sync state with URL params
   useEffect(() => {
     const brandParam = searchParams.get('brand');
     const searchParam = searchParams.get('search');
-    if (brandParam) {
-      setSelectedBrands([brandParam]);
-    }
-    if (searchParam) {
-      setSearch(searchParam);
-    }
+    const sortParam = searchParams.get('sort_by');
+
+    if (brandParam) setSelectedBrands([brandParam]);
+    if (searchParam) setSearchTerm(searchParam);
+    if (sortParam) setSortBy(sortParam);
   }, [searchParams]);
 
-  // Fetch filter options (brands & sizes)
+  // Load brands and sizes metadata
   useEffect(() => {
     fetch(`${apiUrl}/products/brands`)
       .then((res) => res.json())
       .then((data) => setBrands(Array.isArray(data) ? data : []))
-      .catch((err) => console.error(err));
+      .catch(console.error);
 
     fetch(`${apiUrl}/products/sizes`)
       .then((res) => res.json())
-      .then((data) => setSizes(Array.isArray(data) ? data : []))
-      .catch((err) => console.error(err));
+      .then((data) => setAvailableSizes(Array.isArray(data) ? data : []))
+      .catch(console.error);
   }, [apiUrl]);
 
-  // Fetch products with active filters
+  // Fetch products with active filter parameters
   useEffect(() => {
     setLoading(true);
-    let url = `${apiUrl}/products?search=${encodeURIComponent(search)}`;
-    if (selectedBrands.length > 0) {
-      url += `&brand=${encodeURIComponent(selectedBrands.join(','))}`;
-    }
-    if (selectedSizes.length > 0) {
-      url += `&size=${encodeURIComponent(selectedSizes.join(','))}`;
-    }
-    if (selectedConditions.length > 0) {
-      url += `&condition=${encodeURIComponent(selectedConditions.join(','))}`;
-    }
-    url += `&max_price=${maxPrice}&sort_by=${sortBy}`;
 
-    fetch(url)
+    const queryParams = new URLSearchParams();
+    if (selectedBrands.length > 0) queryParams.set('brands', selectedBrands.join(','));
+    if (selectedSizes.length > 0) queryParams.set('sizes', selectedSizes.join(','));
+    if (selectedConditions.length > 0) queryParams.set('conditions', selectedConditions.join(','));
+    if (searchTerm) queryParams.set('search', searchTerm);
+    if (sortBy) queryParams.set('sort_by', sortBy);
+    if (maxPrice < 25000000) queryParams.set('max_price', maxPrice);
+
+    fetch(`${apiUrl}/products?${queryParams.toString()}`)
       .then((res) => res.json())
       .then((data) => setProducts(Array.isArray(data) ? data : []))
-      .catch((err) => console.error(err))
+      .catch(console.error)
       .finally(() => setLoading(false));
-  }, [selectedBrands, selectedSizes, selectedConditions, maxPrice, search, sortBy, apiUrl]);
+  }, [apiUrl, selectedBrands, selectedSizes, selectedConditions, searchTerm, sortBy, maxPrice]);
 
-  const handleBrandChange = (brand) => {
+  const toggleBrand = (b) => {
     setSelectedBrands((prev) =>
-      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+      prev.includes(b) ? prev.filter((item) => item !== b) : [...prev, b]
     );
   };
 
-  const handleSizeClick = (size) => {
+  const toggleSize = (sz) => {
     setSelectedSizes((prev) =>
-      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size]
+      prev.includes(sz) ? prev.filter((item) => item !== sz) : [...prev, sz]
     );
   };
 
-  const handleConditionChange = (condition) => {
+  const toggleCondition = (cond) => {
     setSelectedConditions((prev) =>
-      prev.includes(condition) ? prev.filter((c) => c !== condition) : [...prev, condition]
+      prev.includes(cond) ? prev.filter((item) => item !== cond) : [...prev, cond]
     );
   };
 
@@ -90,231 +87,211 @@ export default function Browse() {
     setSelectedSizes([]);
     setSelectedConditions([]);
     setMaxPrice(25000000);
-    setSearch('');
+    setSearchTerm('');
     setSortBy('newest');
+    setSearchParams({});
   };
 
-  const activeFilterCount = selectedBrands.length + selectedSizes.length + selectedConditions.length + (maxPrice < 25000000 ? 1 : 0);
-
   return (
-    <main className="pt-[64px] pb-16 min-h-screen">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-16 pt-8">
-        <div className="flex flex-col md:flex-row gap-8">
-          
-          {/* ─── Sidebar Filters ─── */}
-          <aside className="w-full md:w-[280px] shrink-0">
-            <div className="glass-panel-strong rounded-2xl p-6 sticky top-[88px] border border-slate-200">
-              <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-200">
-                <h2 className="font-headline-md text-lg font-bold text-slate-900">Filter Katalog</h2>
-                {activeFilterCount > 0 && (
-                  <button 
-                    onClick={clearAllFilters}
-                    className="text-xs text-secondary hover:underline cursor-pointer font-bold uppercase tracking-wider"
-                  >
-                    Reset All
-                  </button>
-                )}
-              </div>
+    <main className="pt-16 pb-24 min-h-screen bg-background text-on-background font-body">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 pt-8">
+        
+        {/* Page Header */}
+        <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-surface-dim pb-6">
+          <div>
+            <span className="font-label text-tertiary tracking-widest text-xs uppercase block mb-1 font-bold">ARCHIVAL VAULT</span>
+            <h1 className="font-headline text-4xl text-on-surface mb-2 font-normal">Curated Collection</h1>
+            <p className="font-body text-on-surface-variant max-w-xl text-sm leading-relaxed">
+              Temukan sepatu sneaker langka dan 100% terverifikasi fisik dari vault GutShoes.
+            </p>
+          </div>
 
-              {/* Brand Filter */}
-              <div className="mb-6">
-                <h3 className="font-headline-md text-sm font-bold mb-3 text-slate-800">Brand</h3>
-                <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                  {brands.map((brand) => (
-                    <label key={brand} className="flex items-center gap-3 cursor-pointer group py-0.5">
-                      <input 
-                        type="checkbox" 
-                        checked={selectedBrands.includes(brand)}
-                        onChange={() => handleBrandChange(brand)}
-                        className="rounded text-secondary focus:ring-secondary w-4 h-4 border-slate-300"
-                      />
-                      <span className="text-sm group-hover:text-secondary text-slate-600 font-medium">{brand}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+          {/* Quick Sort & Clear */}
+          <div className="flex items-center gap-3">
+            <span className="font-label text-xs uppercase text-on-surface-variant font-semibold">Urutkan:</span>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="bg-surface-container-highest text-on-surface rounded-full px-4 py-2 font-label text-xs outline-none cursor-pointer border border-outline-variant/20"
+            >
+              <option value="newest">Paling Baru</option>
+              <option value="price_low">Harga: Terendah</option>
+              <option value="price_high">Harga: Tertinggi</option>
+            </select>
 
-              {/* Size Filter */}
-              <div className="mb-6">
-                <h3 className="font-headline-md text-sm font-bold mb-3 text-slate-800">Ukuran Sepatu (EU)</h3>
-                <div className="grid grid-cols-4 gap-2">
-                  {sizes.map((size) => {
-                    const isSelected = selectedSizes.includes(size);
-                    return (
-                      <button
-                        key={size}
-                        onClick={() => handleSizeClick(size)}
-                        className={`py-2 rounded-lg text-[12px] font-bold cursor-pointer transition-all border ${
-                          isSelected 
-                            ? 'bg-secondary text-white shadow-sm border-secondary' 
-                            : 'bg-white hover:border-secondary text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        {size}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            {(selectedBrands.length > 0 || selectedSizes.length > 0 || selectedConditions.length > 0 || searchTerm) && (
+              <button
+                onClick={clearAllFilters}
+                className="text-error font-label text-xs underline font-bold px-2 py-1"
+              >
+                Reset Filter
+              </button>
+            )}
+          </div>
+        </div>
 
-              {/* Condition Filter */}
-              <div className="mb-6">
-                <h3 className="font-headline-md text-sm font-bold mb-3 text-slate-800">Kondisi Sepatu</h3>
-                <div className="space-y-2">
-                  {[
-                    { label: 'Deadstock / BNIB (Brand New In Box)', value: 'Deadstock' },
-                    { label: 'New In Box', value: 'New In Box' },
-                    { label: 'VNDS / Pre-owned (Like New)', value: 'Pre-owned' },
-                  ].map((cond) => (
-                    <label key={cond.value} className="flex items-center gap-3 cursor-pointer group py-0.5">
-                      <input 
-                        type="checkbox"
-                        checked={selectedConditions.includes(cond.value)}
-                        onChange={() => handleConditionChange(cond.value)}
-                        className="rounded text-secondary focus:ring-secondary w-4 h-4 border-slate-300"
-                      />
-                      <span className="text-xs group-hover:text-secondary text-slate-600 font-medium">{cond.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Price Range */}
-              <div>
-                <h3 className="font-headline-md text-sm font-bold mb-3 text-slate-800">Maksimal Harga</h3>
-                <input 
-                  type="range" 
-                  min="1000000"
-                  max="25000000"
-                  step="500000"
-                  value={maxPrice}
-                  onChange={(e) => setMaxPrice(parseInt(e.target.value))}
-                  className="w-full accent-secondary cursor-pointer"
-                />
-                <div className="flex justify-between mt-2 text-xs text-slate-500 font-medium">
-                  <span>{formatIDR(1000000)}</span>
-                  <span className="font-bold text-secondary">{formatIDR(maxPrice)}</span>
-                </div>
-              </div>
+        {/* Filter Pills Section */}
+        <div className="mb-8 space-y-4 bg-surface-container-low p-6 rounded-2xl border border-outline-variant/15">
+          {/* Search Term Indicator */}
+          {searchTerm && (
+            <div className="flex items-center gap-2 mb-2">
+              <span className="font-label text-xs text-on-surface-variant font-bold">Kata Kunci:</span>
+              <span className="bg-primary text-on-primary text-xs px-3 py-1 rounded-full font-label flex items-center gap-1 font-bold">
+                "{searchTerm}"
+                <button onClick={() => setSearchTerm('')} className="ml-1 hover:text-white">✕</button>
+              </span>
             </div>
-          </aside>
+          )}
 
-          {/* ─── Product Catalog ─── */}
-          <section className="flex-1">
-            {/* Header with Title & Sort */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-              <div>
-                <h1 className="font-display-lg text-2xl md:text-3xl text-slate-900 font-extrabold tracking-tight">Katalog Sneaker Authentic</h1>
-                <p className="text-xs text-slate-500 mt-1">
-                  Menampilkan {products.length} produk terverifikasi
-                  {search && <span className="text-secondary font-bold"> untuk "{search}"</span>}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-500 uppercase tracking-wider font-bold">Urutkan:</span>
-                <select 
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-bold text-slate-800 focus:ring-2 focus:ring-secondary/20 focus:border-secondary cursor-pointer"
+          {/* Brands Pills */}
+          <div>
+            <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Brand:</span>
+            <div className="flex flex-wrap gap-2">
+              {brands.map((b) => (
+                <button
+                  key={b}
+                  onClick={() => toggleBrand(b)}
+                  className={`px-4 py-1.5 rounded-full font-label text-xs transition-colors ${
+                    selectedBrands.includes(b)
+                      ? 'bg-primary text-on-primary font-bold'
+                      : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
+                  }`}
                 >
-                  <option value="newest">Paling Baru Drop</option>
-                  <option value="price_low">Harga: Terendah → Tertinggi</option>
-                  <option value="price_high">Harga: Tertinggi → Terendah</option>
-                  <option value="popular">Paling Populer</option>
-                </select>
-              </div>
+                  {b}
+                </button>
+              ))}
             </div>
+          </div>
 
-            {/* Products Grid */}
-            {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="glass-panel p-4 rounded-2xl animate-fade-in-up">
-                    <div className="aspect-square rounded-xl bg-slate-200 animate-pulse mb-4" />
-                    <div className="h-4 bg-slate-200 animate-pulse mb-2 w-1/3" />
-                    <div className="h-5 bg-slate-200 animate-pulse mb-2 w-3/4" />
-                    <div className="h-4 bg-slate-200 animate-pulse w-1/2" />
-                  </div>
+          {/* Conditions Pills */}
+          <div>
+            <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Kondisi Sepatu:</span>
+            <div className="flex flex-wrap gap-2">
+              {['Deadstock / BNIB', 'New In Box', 'Pre-owned / VNDS'].map((cond) => (
+                <button
+                  key={cond}
+                  onClick={() => toggleCondition(cond)}
+                  className={`px-4 py-1.5 rounded-full font-label text-xs transition-colors ${
+                    selectedConditions.includes(cond)
+                      ? 'bg-tertiary text-on-tertiary font-bold'
+                      : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
+                  }`}
+                >
+                  {cond}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Sizes Pills */}
+          {availableSizes.length > 0 && (
+            <div>
+              <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold block mb-2">Ukuran (EU):</span>
+              <div className="flex flex-wrap gap-1.5">
+                {availableSizes.map((sz) => (
+                  <button
+                    key={sz}
+                    onClick={() => toggleSize(sz)}
+                    className={`w-9 h-9 rounded-xl font-label text-xs flex items-center justify-center transition-colors ${
+                      selectedSizes.includes(sz)
+                        ? 'bg-primary text-on-primary font-bold'
+                        : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-outline-variant/20 font-medium'
+                    }`}
+                  >
+                    {sz}
+                  </button>
                 ))}
               </div>
-            ) : products.length === 0 ? (
-              <div className="bg-white rounded-2xl p-16 text-center border border-slate-200">
-                <span className="material-symbols-outlined text-[56px] text-slate-300 mb-4 block">search_off</span>
-                <h3 className="font-headline-md font-bold text-slate-900 text-xl mb-2">Sneaker Tidak Ditemukan</h3>
-                <p className="text-sm text-slate-500">Coba ubah kata kunci pencarian atau reset filter Anda.</p>
-                <button
-                  onClick={clearAllFilters}
-                  className="mt-6 bg-secondary text-white px-6 py-2.5 rounded-xl text-xs font-bold cursor-pointer hover:bg-secondary/90 transition-all shadow-sm"
+            </div>
+          )}
+        </div>
+
+        {/* Product Catalog Bento Grid */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[...Array(8)].map((_, i) => (
+              <div key={i} className="bg-surface-container-low p-6 rounded-2xl h-[380px] animate-pulse" />
+            ))}
+          </div>
+        ) : products.length === 0 ? (
+          <div className="text-center py-20 bg-surface-container-low rounded-3xl border border-outline-variant/20">
+            <span className="material-symbols-outlined text-5xl text-on-surface-variant mb-4">search_off</span>
+            <h3 className="font-headline text-2xl text-on-surface mb-2 font-bold">Produk Tidak Ditemukan</h3>
+            <p className="font-body text-on-surface-variant text-sm max-w-md mx-auto mb-6">
+              Tidak ada produk yang cocok dengan kombinasi filter Anda saat ini.
+            </p>
+            <button
+              onClick={clearAllFilters}
+              className="bg-primary text-on-primary px-6 py-2.5 rounded-xl font-label text-xs tracking-wider uppercase font-bold"
+            >
+              Tampilkan Semua Sepatu
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {products.map((product) => {
+              const mainPhoto = product.media && product.media[0] ? product.media[0].file_url : 'https://placehold.co/600';
+              return (
+                <article
+                  key={product.id}
+                  onClick={() => navigate(`/product/${product.id}`)}
+                  className="group bg-surface-container-lowest rounded-2xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-outline-variant/20 shadow-sm cursor-pointer"
                 >
-                  Reset Semua Filter
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {products.map((product) => {
-                  const mainPhoto = product.media && product.media[0] ? product.media[0].file_url : 'https://placehold.co/600';
-                  return (
-                    <div 
-                      key={product.id} 
-                      className="bg-white border border-slate-200 p-4 rounded-2xl group card-hover cursor-pointer flex flex-col hover:border-secondary/50 transition-all shadow-sm"
-                      onClick={() => navigate(`/product/${product.id}`)}
+                  <div className="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+                    <img 
+                      className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500" 
+                      src={mainPhoto} 
+                      alt={product.name} 
+                    />
+                    
+                    {/* Condition Pill */}
+                    <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase tracking-wider border border-outline-variant/20">
+                      {product.condition}
+                    </div>
+
+                    {/* Stock badge */}
+                    <div className="absolute bottom-3 left-3 bg-on-surface text-surface text-[10px] font-label font-bold px-2 py-0.5 rounded-md">
+                      Size {product.size} EU
+                    </div>
+
+                    {/* Add to Cart Quick Action */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        addToCart(product);
+                      }}
+                      className="absolute bottom-3 right-3 w-9 h-9 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform"
+                      title="Tambah ke Keranjang"
                     >
-                      {/* Image */}
-                      <div className="relative aspect-square rounded-xl bg-slate-50 mb-4 overflow-hidden flex items-center justify-center p-4">
-                        <img 
-                          className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500" 
-                          src={mainPhoto} 
-                          alt={product.name} 
-                        />
+                      <span className="material-symbols-outlined text-lg">add_shopping_bag</span>
+                    </button>
+                  </div>
 
-                        {/* Verified Badge */}
-                        <div className="absolute top-3 left-3 bg-emerald-600 text-white px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px]">verified</span>
-                          <span className="font-label-sm text-[9px] font-bold">VERIFIED</span>
-                        </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">{product.brand}</span>
+                      <h3 className="font-headline text-lg text-on-background group-hover:text-primary transition-colors font-semibold truncate mt-0.5 mb-2">
+                        {product.name}
+                      </h3>
+                    </div>
 
-                        {/* Stock Badge */}
-                        <div className="absolute top-3 right-3 bg-amber-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow-sm">
-                          STOK TINGGAL 1
-                        </div>
-
-                        {/* Size Badge */}
-                        <div className="absolute bottom-3 left-3 bg-slate-900/80 text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
-                          Size {product.size} EU
-                        </div>
+                    <div className="pt-3 border-t border-surface-container flex items-center justify-between">
+                      <div>
+                        <span className="font-label text-[10px] uppercase text-on-surface-variant block">Harga Fix</span>
+                        <p className="font-headline text-base text-primary font-bold">{formatIDR(product.base_price)}</p>
                       </div>
 
-                      {/* Product Info */}
-                      <div className="flex-1 flex flex-col">
-                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">
-                          {product.brand}
-                        </span>
-                        <h3 className="font-bold text-sm text-slate-900 mb-1 truncate">{product.name}</h3>
-                        
-                        <div className="mt-auto flex items-center justify-between pt-3 border-t border-slate-100">
-                          <div>
-                            <span className="text-[10px] text-slate-400 block uppercase font-medium">Harga Fix</span>
-                            <p className="font-bold text-base text-secondary">{formatIDR(product.base_price)}</p>
-                          </div>
-                          <button 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              addToCart(product);
-                            }}
-                            className="bg-secondary text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-secondary/90 active:scale-95 transition-all shadow-sm flex items-center gap-1"
-                          >
-                            <span className="material-symbols-outlined text-sm">shopping_cart</span>
-                            Beli
-                          </button>
-                        </div>
+                      <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-label font-bold border border-emerald-200">
+                        <span className="material-symbols-outlined text-[12px]">verified</span>
+                        VERIFIED
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </main>
   );

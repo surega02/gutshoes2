@@ -61,61 +61,67 @@ export default function Navbar() {
   return (
     <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${
       scrolled
-        ? 'bg-white/90 backdrop-blur-md shadow-md border-b border-slate-200/80'
-        : 'bg-white/70 backdrop-blur-sm border-b border-slate-200/50'
+        ? 'bg-surface-container-lowest/90 backdrop-blur-xl border-b border-surface-dim shadow-sm'
+        : 'bg-surface-container-lowest/80 backdrop-blur-md border-b border-surface-container-high'
     }`} style={{ height: '64px' }}>
-      <div className="flex justify-between items-center px-4 md:px-16 h-full w-full mx-auto max-w-[1440px]">
+      <div className="flex justify-between items-center px-6 md:px-12 h-full w-full mx-auto max-w-7xl">
         
-        {/* Brand Logo */}
-        <Link to="/" className="font-extrabold text-2xl md:text-3xl tracking-tight text-secondary hover:opacity-90 transition-opacity">
-          GutShoes
-        </Link>
+        {/* Left: Mobile Toggle & Desktop Brand Logo */}
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low"
+            aria-label="Toggle Navigation"
+          >
+            <span className="material-symbols-outlined text-2xl">
+              {mobileMenuOpen ? 'close' : 'menu'}
+            </span>
+          </button>
 
-        {/* Desktop Navigation Links */}
+          {/* Brand Logo - Noto Serif Italic */}
+          <Link to="/" className="font-headline text-2xl italic font-semibold text-on-surface tracking-tight hover:opacity-90 transition-opacity">
+            GutShoes
+          </Link>
+        </div>
+
+        {/* Center: Desktop Navigation Links */}
         <div className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => {
-            const isExternalAnchor = link.to.includes('#');
-            return isExternalAnchor ? (
-              <a
-                key={link.label}
-                href={link.to}
-                className="text-xs uppercase font-extrabold tracking-wider text-slate-700 hover:text-secondary transition-colors"
-              >
-                {link.label}
-              </a>
-            ) : (
-              <Link
-                key={link.label}
-                to={link.to}
-                className={`text-xs uppercase font-extrabold tracking-wider transition-colors relative py-1 ${
-                  location.pathname === link.to
-                    ? 'text-secondary border-b-2 border-secondary'
-                    : 'text-slate-700 hover:text-secondary'
-                }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          {navLinks.map((link) => (
+            <Link
+              key={link.label}
+              to={link.to}
+              className={`font-label text-xs uppercase tracking-widest transition-colors py-1 relative ${
+                location.pathname === link.to
+                  ? 'text-primary font-bold border-b-2 border-primary'
+                  : 'text-on-surface-variant hover:text-primary font-medium'
+              }`}
+            >
+              {link.label}
+            </Link>
+          ))}
         </div>
 
         {/* Right Action Icons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           
-          {/* Search Button */}
+          {/* Search Toggle */}
           <button
             onClick={() => setSearchOpen(!searchOpen)}
-            className="p-2 rounded-full text-slate-700 hover:bg-slate-100 transition-colors"
+            className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low"
             title="Cari Sepatu"
           >
-            <span className="material-symbols-outlined text-xl">search</span>
+            <span className="material-symbols-outlined text-2xl">search</span>
           </button>
 
           {/* Shopping Cart Button */}
-          <Link to="/checkout" className="p-2 rounded-full text-slate-700 hover:bg-slate-100 transition-colors relative" title="Keranjang Belanja">
-            <span className="material-symbols-outlined text-xl">shopping_cart</span>
+          <Link 
+            to="/checkout" 
+            className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low relative" 
+            title="Keranjang Belanja"
+          >
+            <span className="material-symbols-outlined text-2xl">shopping_bag</span>
             {cart.length > 0 && (
-              <span className="absolute top-0 right-0 bg-secondary text-white text-[10px] font-extrabold rounded-full w-4 h-4 flex items-center justify-center shadow-sm">
+              <span className="absolute top-1 right-1 bg-tertiary text-on-tertiary font-label text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
                 {cart.length}
               </span>
             )}
@@ -126,38 +132,38 @@ export default function Navbar() {
             <button 
               onClick={() => setDropdownOpen(!dropdownOpen)} 
               className={`p-2 rounded-full transition-colors flex items-center gap-1.5 ${
-                dropdownOpen ? 'bg-secondary/10 text-secondary' : 'text-slate-700 hover:bg-slate-100'
+                dropdownOpen ? 'bg-surface-container text-primary' : 'text-on-surface-variant hover:bg-surface-container-low'
               }`}
             >
-              <span className="material-symbols-outlined text-xl">person</span>
-              {user && <span className="hidden sm:inline text-xs font-bold">{user.name.split(' ')[0]}</span>}
+              <span className="material-symbols-outlined text-2xl">person</span>
+              {user && <span className="hidden sm:inline font-label text-xs font-bold text-on-surface">{user.name.split(' ')[0]}</span>}
             </button>
 
             {/* Profile Dropdown */}
-            <div className={`absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl p-2 z-50 border border-slate-200 transition-all origin-top-right ${
+            <div className={`absolute right-0 mt-2 w-56 bg-surface-container-lowest rounded-xl shadow-xl p-2 z-50 border border-surface-container-high transition-all origin-top-right ${
               dropdownOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
             }`}>
               {user ? (
                 <>
-                  <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                    <p className="font-bold text-xs text-slate-900 truncate">{user.name}</p>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">{user.role}</p>
+                  <div className="px-3 py-2 border-b border-surface-container-high mb-1">
+                    <p className="font-bold text-xs text-on-surface truncate">{user.name}</p>
+                    <p className="font-label text-[10px] text-tertiary font-bold uppercase tracking-wider mt-0.5">{user.role}</p>
                   </div>
                   
                   {user.role === 'admin' && (
                     <Link 
                       to="/admin" 
                       onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors"
+                      className="flex items-center gap-2 px-3 py-2 text-xs font-label font-bold text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
                     >
-                      <span className="material-symbols-outlined text-sm text-secondary">dashboard</span>
+                      <span className="material-symbols-outlined text-sm text-primary">dashboard</span>
                       Admin Dashboard
                     </Link>
                   )}
 
                   <button 
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-2 text-xs font-label font-bold text-error hover:bg-error-container/30 rounded-lg transition-colors"
                   >
                     <span className="material-symbols-outlined text-sm">logout</span>
                     Keluar / Logout
@@ -168,45 +174,35 @@ export default function Navbar() {
                   <Link 
                     to="/login" 
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2.5 text-xs font-label font-bold text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm text-secondary">login</span>
+                    <span className="material-symbols-outlined text-sm text-primary">login</span>
                     Masuk (Login)
                   </Link>
                   <Link 
                     to="/register" 
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 rounded-lg transition-colors"
+                    className="flex items-center gap-2 px-3 py-2.5 text-xs font-label font-bold text-on-surface hover:bg-surface-container-low rounded-lg transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm text-secondary">person_add</span>
+                    <span className="material-symbols-outlined text-sm text-primary">person_add</span>
                     Daftar Akun Baru
                   </Link>
                 </>
               )}
             </div>
           </div>
-
-          {/* Mobile Hamburger Toggle Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-slate-700 hover:bg-slate-100 rounded-full"
-          >
-            <span className="material-symbols-outlined text-xl">
-              {mobileMenuOpen ? 'close' : 'menu'}
-            </span>
-          </button>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-3 shadow-lg animate-fade-in-up">
+        <div className="md:hidden bg-surface-container-lowest border-b border-surface-container-high px-6 py-4 space-y-3 shadow-lg">
           {navLinks.map((link) => (
             <Link
               key={link.label}
               to={link.to}
               onClick={() => setMobileMenuOpen(false)}
-              className="block font-bold text-xs uppercase tracking-wider text-slate-800 hover:text-secondary py-2 border-b border-slate-100"
+              className="block font-label text-xs uppercase tracking-widest text-on-surface hover:text-primary py-2 border-b border-surface-container-high"
             >
               {link.label}
             </Link>
@@ -215,7 +211,7 @@ export default function Navbar() {
             <Link
               to="/admin"
               onClick={() => setMobileMenuOpen(false)}
-              className="block font-bold text-xs text-secondary py-2"
+              className="block font-label font-bold text-xs text-primary py-2"
             >
               ⭐ Admin Dashboard
             </Link>
@@ -227,22 +223,22 @@ export default function Navbar() {
       <div className={`absolute top-full left-0 w-full transition-all duration-300 overflow-hidden ${
         searchOpen ? 'max-h-20 opacity-100' : 'max-h-0 opacity-0'
       }`}>
-        <div className="bg-white border-b border-slate-200 shadow-md">
-          <form onSubmit={handleSearch} className="max-w-[1440px] mx-auto px-4 md:px-16 py-3 flex gap-2">
-            <div className="flex-1 flex items-center bg-slate-100 rounded-xl px-4 py-2 border border-slate-200">
-              <span className="material-symbols-outlined text-slate-400 mr-2 text-sm">search</span>
+        <div className="bg-surface-container-lowest border-b border-surface-container-high shadow-md">
+          <form onSubmit={handleSearch} className="max-w-7xl mx-auto px-6 py-3 flex gap-3">
+            <div className="flex-1 flex items-center bg-surface-container-low rounded-xl px-4 py-2 border border-outline-variant/30 focus-within:border-primary">
+              <span className="material-symbols-outlined text-on-surface-variant mr-2 text-sm">search</span>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari sepatu (misal: Air Jordan 1, Nike Dunk, Size 42)..."
+                placeholder="Cari sneaker langka (misal: Air Jordan 1, Nike Dunk, Size 42)..."
                 autoFocus={searchOpen}
-                className="bg-transparent border-none focus:outline-none text-xs font-bold w-full text-slate-800"
+                className="bg-transparent border-none focus:outline-none font-body text-xs text-on-surface w-full"
               />
             </div>
             <button
               type="submit"
-              className="bg-secondary text-white px-4 py-2 rounded-xl text-xs font-bold"
+              className="bg-gradient-to-r from-primary to-primary-container text-on-primary px-5 py-2 rounded-xl font-label text-xs tracking-wide hover:opacity-90 font-bold"
             >
               Cari
             </button>
