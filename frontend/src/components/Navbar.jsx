@@ -56,7 +56,6 @@ export default function Navbar() {
   const navLinks = [
     { to: '/', label: 'Beranda' },
     { to: '/browse', label: 'Katalog' },
-    { to: '/#buyer-reviews', label: 'Masukan/Review Buyer' },
   ];
 
   return (
