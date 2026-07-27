@@ -230,7 +230,7 @@ export default function Home() {
       </section>
 
       {/* ─── 5. Testimonials & Social Proof ─── */}
-      <section className="py-20 bg-slate-50 border-t border-slate-200">
+      <section id="buyer-reviews" className="py-20 bg-slate-50 border-t border-slate-200">
         <div className="max-w-[1440px] mx-auto px-4 md:px-16">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <h2 className="text-3xl font-extrabold text-slate-900 mb-3">Dipercaya Pembeli Sneaker Indonesia</h2>

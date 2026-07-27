@@ -1,7 +1,14 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 export default function Footer() {
+  const location = useLocation();
+
+  // Hide footer on all pages except the Home page ('/')
+  if (location.pathname !== '/') {
+    return null;
+  }
+
   return (
     <footer className="mt-auto">
       {/* Scrolling Marquee Banner */}
@@ -9,17 +16,15 @@ export default function Footer() {
         <div className="animate-marquee whitespace-nowrap flex items-center gap-8 text-white font-label-sm text-[11px] tracking-[0.15em] uppercase font-bold">
           {[...Array(2)].map((_, i) => (
             <span key={i} className="flex items-center gap-8">
-              <span>Global Shipping Now Available</span>
+              <span>Pengiriman Seluruh Indonesia</span>
               <span className="text-white/40">•</span>
-              <span>Authenticity Guaranteed</span>
+              <span>100% Garansi Keaslian (Original)</span>
               <span className="text-white/40">•</span>
-              <span>24/7 Curator Support</span>
+              <span>Inspeksi Fisik 6-Tahap</span>
               <span className="text-white/40">•</span>
-              <span>Shop the Latest Drops</span>
+              <span>Rilis Sneaker Terpopuler</span>
               <span className="text-white/40">•</span>
-              <span>Sell With Confidence</span>
-              <span className="text-white/40">•</span>
-              <span>Free Authentication on All Orders</span>
+              <span>GutShoes Marketplace</span>
               <span className="text-white/40 mr-8">•</span>
             </span>
           ))}
@@ -27,33 +32,33 @@ export default function Footer() {
       </div>
 
       {/* Main Footer Content */}
-      <div className="bg-surface/60 backdrop-blur-lg border-t border-white/20">
+      <div className="bg-slate-900 text-white border-t border-slate-800">
         <div className="max-w-[1440px] mx-auto px-4 md:px-16 py-12">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
             {/* Brand Column */}
             <div className="md:col-span-1">
-              <Link to="/" className="font-display-lg text-[28px] font-extrabold text-secondary block mb-3">
+              <Link to="/" className="font-extrabold text-2xl text-white block mb-3">
                 GutShoes
               </Link>
-              <p className="text-[13px] text-on-surface-variant leading-relaxed font-body-md">
-                © {new Date().getFullYear()} GutShoes. High-Velocity Authenticity. The premier global destination for high-value limited goods.
+              <p className="text-xs text-slate-400 leading-relaxed">
+                © {new Date().getFullYear()} GutShoes. Verified Authentic Sneakers. Platform independen jual beli sepatu original pilihan.
               </p>
             </div>
 
             {/* Explore Column */}
             <div>
-              <h4 className="font-headline-md text-sm font-bold text-on-surface mb-4">Explore</h4>
+              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-300 mb-4">Jelajahi</h4>
               <ul className="space-y-2.5">
                 {[
-                  { label: 'Drops', to: '/browse' },
-                  { label: 'Market', to: '/browse' },
-                  { label: 'Authenticity', to: '#' },
-                  { label: 'Careers', to: '#' },
+                  { label: 'Beranda', to: '/' },
+                  { label: 'Katalog Sepatu', to: '/browse' },
+                  { label: 'Ulasan Pembeli', to: '/#buyer-reviews' },
+                  { label: 'Proses Verifikasi', to: '/#verification-trust' },
                 ].map((item) => (
                   <li key={item.label}>
-                    <Link to={item.to} className="text-sm text-on-surface-variant hover:text-secondary transition-colors font-body-md">
+                    <a href={item.to} className="text-xs text-slate-400 hover:text-white transition-colors font-medium">
                       {item.label}
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -61,11 +66,11 @@ export default function Footer() {
 
             {/* Support Column */}
             <div>
-              <h4 className="font-headline-md text-sm font-bold text-on-surface mb-4">Support</h4>
+              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-300 mb-4">Bantuan & Syarat</h4>
               <ul className="space-y-2.5">
-                {['Privacy Policy', 'Terms of Service', 'Shipping', 'Returns'].map((label) => (
+                {['Kebijakan Privasi', 'Syarat & Ketentuan', 'Pengiriman Kurir', 'Pengembalian / Refund'].map((label) => (
                   <li key={label}>
-                    <a href="#" className="text-sm text-on-surface-variant hover:text-secondary transition-colors font-body-md">
+                    <a href="#" className="text-xs text-slate-400 hover:text-white transition-colors font-medium">
                       {label}
                     </a>
                   </li>
@@ -75,15 +80,15 @@ export default function Footer() {
 
             {/* Social / Join Column */}
             <div>
-              <h4 className="font-label-sm text-[11px] text-on-surface-variant uppercase tracking-[0.2em] font-bold mb-4">
-                Join the Collective
+              <h4 className="font-bold text-xs text-slate-300 uppercase tracking-wider mb-4">
+                Hubungi Kami
               </h4>
               <div className="flex gap-3">
-                <a href="#" className="w-10 h-10 rounded-full bg-white/60 border border-white/40 hover:bg-secondary hover:text-white hover:border-secondary flex items-center justify-center transition-all text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[20px]">language</span>
+                <a href="#" className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 hover:bg-emerald-500 hover:text-slate-950 flex items-center justify-center transition-all text-slate-300">
+                  <span className="material-symbols-outlined text-[18px]">chat</span>
                 </a>
-                <a href="#" className="w-10 h-10 rounded-full bg-white/60 border border-white/40 hover:bg-secondary hover:text-white hover:border-secondary flex items-center justify-center transition-all text-on-surface-variant">
-                  <span className="material-symbols-outlined text-[20px]">alternate_email</span>
+                <a href="#" className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 hover:bg-emerald-500 hover:text-slate-950 flex items-center justify-center transition-all text-slate-300">
+                  <span className="material-symbols-outlined text-[18px]">alternate_email</span>
                 </a>
               </div>
             </div>

@@ -55,9 +55,8 @@ export default function Navbar() {
 
   const navLinks = [
     { to: '/', label: 'Beranda' },
-    { to: '/browse', label: 'Katalog Sepatu' },
-    { to: '/browse?sort_by=newest', label: 'Rilis Terbaru' },
-    { to: '/#verification-trust', label: 'Garansi Keaslian' },
+    { to: '/browse', label: 'Katalog' },
+    { to: '/#buyer-reviews', label: 'Masukan/Review Buyer' },
   ];
 
   return (
