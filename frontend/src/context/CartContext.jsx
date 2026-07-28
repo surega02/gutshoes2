@@ -17,6 +17,28 @@ export const CartProvider = ({ children }) => {
     return localStorage.getItem('gutshoes_token') || null;
   });
 
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('gutshoes_theme');
+    if (savedTheme) return savedTheme;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.classList.remove('light');
+    } else {
+      root.classList.add('light');
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('gutshoes_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  };
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
@@ -138,6 +160,8 @@ export const CartProvider = ({ children }) => {
         clearCart,
         user,
         token,
+        theme,
+        toggleTheme,
         login,
         register,
         logout,

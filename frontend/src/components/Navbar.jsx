@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 
 export default function Navbar() {
-  const { cart, user, logout } = useContext(CartContext);
+  const { cart, user, logout, theme, toggleTheme } = useContext(CartContext);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -104,6 +104,17 @@ export default function Navbar() {
         {/* Right Action Icons */}
         <div className="flex items-center gap-1">
           
+          {/* Dark / Light Mode Toggle */}
+          <button
+            onClick={toggleTheme}
+            className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container-low"
+            title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+          >
+            <span className="material-symbols-outlined text-2xl">
+              {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+            </span>
+          </button>
+
           {/* Search Toggle */}
           <button
             onClick={() => setSearchOpen(!searchOpen)}
