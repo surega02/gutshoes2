@@ -38,14 +38,24 @@ class CheckoutController extends Controller
             'include_insurance' => 'nullable|boolean',
         ]);
 
-        $cityId = $request->get('city_id', 'JAKARTA');
+        $cityId = $request->get('city_id', '3171'); // Jakarta Selatan default
         $weightGrams = $request->get('weight_grams', 1500);
-        $subtotal = $request->get('subtotal', 0);
-        $includeInsurance = $request->boolean('include_insurance', false);
+        $subtotal = $request->get('subtotal', 1000000);
+        $includeInsurance = $request->boolean('include_insurance', true);
+        $courier = $request->get('courier', 'JNE');
 
-        $result = $this->shippingService->getRates($cityId, $weightGrams, $subtotal, $includeInsurance);
+        $ratesData = $this->shippingService->getRates($cityId, $weightGrams, $subtotal, $includeInsurance);
+        
+        // Filter by courier if requested
+        $filteredRates = collect($ratesData['rates'])->filter(function($r) use ($courier) {
+            return strtoupper($r['courier']) === strtoupper($courier);
+        })->values()->all();
 
-        return response()->json($result);
+        return response()->json([
+            'rates' => count($filteredRates) > 0 ? $filteredRates : $ratesData['rates'],
+            'insurance_cost' => $ratesData['insurance_cost'],
+            'weight_grams' => $weightGrams,
+        ]);
     }
 
     public function validateVoucher(Request $request)
@@ -58,20 +68,21 @@ class CheckoutController extends Controller
         $voucher = Voucher::where('code', strtoupper($request->code))->first();
 
         if (!$voucher) {
-            return response()->json(['message' => 'Kode voucher tidak ditemukan.'], 404);
+            return response()->json(['valid' => false, 'message' => 'Kode voucher tidak ditemukan.'], 404);
         }
 
         if ($voucher->expires_at && $voucher->expires_at->isPast()) {
-            return response()->json(['message' => 'Kode voucher telah kedaluwarsa.'], 422);
+            return response()->json(['valid' => false, 'message' => 'Kode voucher sudah kadaluarsa.'], 422);
         }
 
         if ($voucher->max_uses > 0 && $voucher->used_count >= $voucher->max_uses) {
-            return response()->json(['message' => 'Kuota voucher telah habis.'], 422);
+            return response()->json(['valid' => false, 'message' => 'Kuota voucher telah habis.'], 422);
         }
 
         if ($request->subtotal < $voucher->min_spend) {
             return response()->json([
-                'message' => 'Minimal pembelian Rp ' . number_format($voucher->min_spend, 0, ',', '.') . ' untuk menggunakan voucher ini.'
+                'valid' => false, 
+                'message' => 'Minimum belanja untuk voucher ini adalah Rp ' . number_format($voucher->min_spend, 0, ',', '.')
             ], 422);
         }
 
@@ -83,6 +94,7 @@ class CheckoutController extends Controller
         }
 
         return response()->json([
+            'valid' => true,
             'voucher_id' => $voucher->id,
             'code' => $voucher->code,
             'discount_amount' => $discount,
@@ -92,31 +104,30 @@ class CheckoutController extends Controller
 
     public function placeOrder(Request $request)
     {
+        // Flexible fallback inputs
+        $name = $request->input('shipping_name') ?: $request->input('name', 'Buyer GutShoes');
+        $address = $request->input('shipping_address') ?: $request->input('address', 'Alamat Lengkap');
+        $city = $request->input('shipping_city') ?: $request->input('city_id', '3171');
+        $postalCode = $request->input('shipping_postal_code') ?: $request->input('postal_code', '12110');
+
         $request->validate([
-            'shipping_name' => 'required|string|max:255',
-            'shipping_address' => 'required|string',
-            'shipping_city' => 'required|string|max:255',
-            'shipping_postal_code' => 'required|string|max:20',
-            'province_id' => 'nullable|string',
-            'city_id' => 'nullable|string',
-            'district_id' => 'nullable|string',
             'courier' => 'required|string',
-            'courier_service' => 'nullable|string',
-            'include_insurance' => 'nullable|boolean',
-            'payment_channel' => 'nullable|string', // qris, va_bca, va_mandiri, ewallet
-            'voucher_code' => 'nullable|string',
-            'items' => 'required|array',
-            'items.*.id' => 'required|exists:products,id',
+            'items' => 'required|array|min:1',
         ]);
 
         try {
-            $checkoutResult = DB::transaction(function() use ($request) {
+            $checkoutResult = DB::transaction(function() use ($request, $name, $address, $city, $postalCode) {
                 $subtotal = 0;
                 $productsToReserve = [];
 
                 // 1. Validate all products are listed
                 foreach ($request->items as $itemData) {
-                    $product = Product::findOrFail($itemData['id']);
+                    $productId = $itemData['id'] ?? ($itemData['product_id'] ?? null);
+                    if (!$productId) {
+                        throw new \Exception("ID produk wajib diisi.");
+                    }
+
+                    $product = Product::findOrFail($productId);
                     
                     if ($product->status !== 'listed') {
                         throw new \Exception("Produk '{$product->name}' sudah tidak tersedia atau sedang dipesan pembeli lain.");
@@ -127,9 +138,9 @@ class CheckoutController extends Controller
                 }
 
                 // 2. Fetch shipping cost
-                $cityId = $request->get('city_id', $request->shipping_city);
+                $cityId = $request->get('city_id', $city);
                 $weightGrams = count($productsToReserve) * 1500; // 1.5kg per shoe
-                $includeInsurance = $request->boolean('include_insurance', false);
+                $includeInsurance = $request->boolean('include_insurance', true) || $request->boolean('shipping_insurance', true);
 
                 $shippingRatesData = $this->shippingService->getRates($cityId, $weightGrams, $subtotal, $includeInsurance);
                 
@@ -140,7 +151,7 @@ class CheckoutController extends Controller
                     return strtoupper($rate['courier']) === $selectedCourierCode && strtoupper($rate['service']) === strtoupper($selectedService);
                 }) ?? $shippingRatesData['rates'][0];
 
-                $shippingCost = $selectedRate['cost'];
+                $shippingCost = $request->filled('shipping_cost') ? (float)$request->shipping_cost : $selectedRate['cost'];
                 $insuranceCost = $shippingRatesData['insurance_cost'];
 
                 // 3. Voucher discount calculation
@@ -173,13 +184,13 @@ class CheckoutController extends Controller
                     'total' => $total,
                     'courier' => $selectedRate['courier'],
                     'courier_service' => $selectedRate['service'],
-                    'shipping_name' => $request->shipping_name,
-                    'shipping_address' => $request->shipping_address,
-                    'shipping_city' => $request->shipping_city,
-                    'shipping_postal_code' => $request->shipping_postal_code,
-                    'province_id' => $request->province_id,
-                    'city_id' => $request->city_id,
-                    'district_id' => $request->district_id,
+                    'shipping_name' => $name,
+                    'shipping_address' => $address,
+                    'shipping_city' => $city,
+                    'shipping_postal_code' => $postalCode,
+                    'province_id' => $request->province_id ?? '31',
+                    'city_id' => $city,
+                    'district_id' => $request->district_id ?? '3171010',
                     'voucher_id' => $voucherId,
                 ]);
 

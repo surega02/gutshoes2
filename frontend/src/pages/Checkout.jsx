@@ -135,8 +135,12 @@ export default function Checkout() {
     try {
       const payload = {
         name: formData.name,
+        shipping_name: formData.name,
         phone: formData.phone,
         address: formData.address,
+        shipping_address: formData.address,
+        shipping_city: formData.city_id,
+        shipping_postal_code: formData.postal_code,
         province_id: formData.province_id,
         city_id: formData.city_id,
         district_id: formData.district_id,
@@ -144,10 +148,11 @@ export default function Checkout() {
         courier: formData.courier,
         courier_service: formData.courier_service,
         shipping_cost: shippingCost,
+        include_insurance: formData.insurance,
         shipping_insurance: formData.insurance,
         payment_channel: formData.payment_channel,
         voucher_code: formData.voucher_code,
-        items: cart.map((item) => ({ product_id: item.id })),
+        items: cart.map((item) => ({ id: item.id, product_id: item.id })),
       };
 
       const res = await fetch(`${apiUrl}/checkout/place`, {
