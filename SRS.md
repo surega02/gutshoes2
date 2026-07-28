@@ -91,8 +91,8 @@ Given the product requires client-heavy interactivity (360° viewer, future AR/3
 **consignment_payouts**
 - id, product_id (FK), consignor_id (FK), agreed_amount, status (`pending`, `paid`), trigger_event (`delivery_confirmed`), paid_at
 
-**whatsapp_logs**
-- id, order_id (FK), phone, message_type (`order_created`, `payment_success`, `order_shipped`), status (`sent`, `failed`), response_json, sent_at
+**telegram_logs**
+- id, order_id (FK), chat_id, message_type (`order_created`, `payment_success`, `order_shipped`), status (`sent`, `failed`), response_json, sent_at
 
 ### 3.2 Key Relationships
 - A `product` belongs to either owned stock or a `consignor` (via `inventory_type` + nullable `consignor_id`).
@@ -131,7 +131,7 @@ This section maps PRD functional requirements to backend/frontend implementation
 | F-17a & F-18–F-20 | Shipping cost & tracking via RajaOngkir API integration (cached in Redis / Laravel Cache for 24 hours per destination weight pair). Calculates exact rates for JNE (REG/YES), SiCepat (BEST/GOKIL), and J&T (EZ). Optional shipping insurance calculated at 0.2% of product value. |
 | F-21–F-25 | Admin panel as authenticated React routes (role-gated) hitting the Laravel API with Sanctum & `admin` middleware. |
 | F-26–F-28 | Laravel Sanctum for SPA authentication. |
-| F-29–F-31 | `WhatsAppNotificationService` interface called asynchronously via Laravel Queues on events (`OrderCreated`, `PaymentSuccess`, `OrderShipped`) targeting an API Gateway (e.g. Fonnte / Wablas). |
+| F-29–F-31 | `TelegramNotificationService` interface called asynchronously via Laravel Queues/Events (`OrderCreated`, `PaymentSuccess`, `OrderShipped`) targeting Telegram Bot API (`https://api.telegram.org/bot<TOKEN>/sendMessage`). |
 
 ---
 

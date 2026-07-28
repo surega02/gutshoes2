@@ -64,4 +64,9 @@ class Order extends Model
     {
         return $this->hasMany(WhatsAppLog::class);
     }
+
+    public function telegramLogs(): HasMany
+    {
+        return $this->hasMany(TelegramLog::class);
+    }
 }

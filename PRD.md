@@ -134,12 +134,12 @@ GutShoes is a web marketplace where the owner sells sneakers to local-first buye
 | F-27 | Guest checkout (optional, reduces friction) | Should (V1) |
 | F-28 | Order history for logged-in buyers | Must (V1) |
 
-### 5.8 Notifications (Automated WhatsApp Gateway)
+### 5.8 Notifications (Automated Telegram Bot Gateway)
 | ID | Requirement | Priority |
 |---|---|---|
-| F-29 | Automated WhatsApp notification sent to buyer upon Order Creation (with Pakasir payment link & countdown timer) | Must (V1) |
-| F-30 | Automated WhatsApp notification sent to buyer upon Payment Success confirmation | Must (V1) |
-| F-31 | Automated WhatsApp notification sent to buyer upon Order Shipped (including courier name & tracking number) | Must (V1) |
+| F-29 | Automated Telegram Bot notification sent upon Order Creation (with Pakasir payment link & countdown timer) | Must (V1) |
+| F-30 | Automated Telegram Bot notification sent upon Payment Success confirmation | Must (V1) |
+| F-31 | Automated Telegram Bot notification sent upon Order Shipped (including courier name & tracking number) | Must (V1) |
 
 ---
 

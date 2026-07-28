@@ -75,8 +75,8 @@ class PakasirPaymentService
                 }
             }
 
-            // Trigger WhatsApp Notification
-            app(WhatsAppNotificationService::class)->sendPaymentSuccessNotification($order);
+            // Trigger Telegram Notification
+            app(TelegramNotificationService::class)->sendPaymentSuccessNotification($order);
 
             return true;
         }

@@ -70,7 +70,7 @@ The move away from Shopee is driven by a desire to own the customer relationship
 - AR try-on / size visualization (V2, phased in after V1).
 - Integrated payment via Pakasir.com (QRIS, Bank Virtual Accounts, E-Wallets with automated callback handling).
 - Integrated shipping via local couriers (JNE, J&T, SiCepat) with service tiers, weight calculation, and optional shipping insurance.
-- Automated WhatsApp notifications for order lifecycle updates (payment link, payment confirmation, tracking number).
+- Automated Telegram Bot notifications for order lifecycle updates (payment link, payment confirmation, tracking number).
 - Solo-admin operational model (owner manages listings, verification, and consignment relationships).
 
 ### 5.2 Out of Scope (for now)
@@ -98,7 +98,7 @@ The move away from Shopee is driven by a desire to own the customer relationship
 | BR-10 | The platform must be built for a local-first buyer base while not architecturally blocking future regional expansion. | Matches target market answer. |
 | BR-11 | The platform must feature a high-converting Landing Page to establish brand trust, showcase featured drops, and communicate the verification process. | Essential for customer acquisition when transitioning away from third-party marketplaces. |
 | BR-12 | The platform must support automatic inventory locking (15-minute hold timer upon checkout draft) to prevent double-selling of unique 1-of-1 sneaker inventory. | Protects against inventory collision when multiple buyers attempt to purchase the same rare pair simultaneously. |
-| BR-13 | The platform must send automated transaction and delivery tracking notifications via WhatsApp. | Minimizes manual customer support and inquiry response workload for the solo admin. |
+| BR-13 | The platform must send automated transaction and delivery tracking notifications via Telegram Bot. | Minimizes manual customer support and inquiry response workload for the solo admin. |
 
 ---
 

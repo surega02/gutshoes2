@@ -169,9 +169,9 @@ class AdminController extends Controller
                 'tracking_number' => $request->tracking_number ?? $order->tracking_number,
             ]);
 
-            // If status changed to shipped, trigger WA tracking notification
+            // If status changed to shipped, trigger Telegram tracking notification
             if ($request->status === 'shipped' && $request->tracking_number) {
-                app(\App\Services\WhatsAppNotificationService::class)->sendOrderShippedNotification($order);
+                app(\App\Services\TelegramNotificationService::class)->sendOrderShippedNotification($order);
             }
 
             // If shipping delivered, trigger consignment payouts

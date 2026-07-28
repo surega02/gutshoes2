@@ -9,7 +9,7 @@ use App\Models\Product;
 use App\Models\Voucher;
 use App\Services\ShippingService;
 use App\Services\PakasirPaymentService;
-use App\Services\WhatsAppNotificationService;
+use App\Services\TelegramNotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,16 +17,16 @@ class CheckoutController extends Controller
 {
     protected $shippingService;
     protected $paymentService;
-    protected $waService;
+    protected $telegramService;
 
     public function __construct(
         ShippingService $shippingService,
         PakasirPaymentService $paymentService,
-        WhatsAppNotificationService $waService
+        TelegramNotificationService $telegramService
     ) {
         $this->shippingService = $shippingService;
         $this->paymentService = $paymentService;
-        $this->waService = $waService;
+        $this->telegramService = $telegramService;
     }
 
     public function getShippingRates(Request $request)
@@ -198,8 +198,8 @@ class CheckoutController extends Controller
                 $channel = $request->get('payment_channel', 'qris');
                 $paymentData = $this->paymentService->createTransaction($order, $channel);
 
-                // 7. Trigger WhatsApp Order Created Notification
-                $this->waService->sendOrderCreatedNotification($order);
+                // 7. Trigger Telegram Order Created Notification
+                $this->telegramService->sendOrderCreatedNotification($order);
 
                 return [
                     'order' => $order->load(['items.product', 'payment']),
