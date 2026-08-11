@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checkout - GutShoes</title>
+<!-- Fonts: Noto Serif (Headline), Inter (Body), Public Sans (Label) -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#5a5f63",
+                        "surface-container-high": "#e9e8e9",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#171c20",
+                        "on-primary-container": "#e7ebff",
+                        "background": "#faf9fa",
+                        "tertiary-fixed": "#f9e37a",
+                        "tertiary-container": "#bfab49",
+                        "outline": "#737784",
+                        "on-primary-fixed-variant": "#00419d",
+                        "primary-container": "#3366cc",
+                        "inverse-primary": "#b1c5ff",
+                        "on-tertiary-fixed-variant": "#524600",
+                        "on-background": "#1b1c1d",
+                        "inverse-on-surface": "#f2f0f1",
+                        "surface-dim": "#dbdadb",
+                        "surface-container": "#efedee",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-fixed": "#d9e2ff",
+                        "on-error-container": "#93000a",
+                        "surface": "#faf9fa",
+                        "primary": "#094cb2",
+                        "inverse-surface": "#303031",
+                        "surface-tint": "#2259bf",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#f5f3f4",
+                        "secondary-fixed": "#dfe3e8",
+                        "surface-bright": "#faf9fa",
+                        "on-secondary-container": "#606569",
+                        "on-surface": "#1b1c1d",
+                        "surface-container-highest": "#e3e2e3",
+                        "primary-fixed-dim": "#b1c5ff",
+                        "tertiary-fixed-dim": "#dcc661",
+                        "on-tertiary-fixed": "#211b00",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#c2c7cc",
+                        "on-secondary-fixed-variant": "#42474b",
+                        "on-primary-fixed": "#001946",
+                        "on-tertiary-container": "#4a3f00",
+                        "tertiary": "#6d5e00",
+                        "surface-variant": "#e3e2e3",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#dfe3e8",
+                        "on-surface-variant": "#434653",
+                        "outline-variant": "#c3c6d5",
+                        "on-primary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Public Sans", "sans-serif"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Alexandria Specific Utilities */
+        .ghost-border {
+            border: 1px solid rgba(195, 198, 213, 0.15); /* outline-variant at 15% */
+        }
+        .ghost-border:focus-within {
+            border-color: #094cb2; /* primary */
+        }
+        /* Custom hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        
+        /* Selectable Card Logic styles */
+        .selectable-card.selected {
+            background-color: rgba(9, 76, 178, 0.05); /* primary/5 */
+            box-shadow: inset 0 0 0 1px #094cb2;
+        }
+        .selectable-card.selected .check-icon {
+            opacity: 1;
+        }
+        .selectable-card .check-icon {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar (from JSON) -->
+<!-- Applying exact style_ commands -->
+<header class="bg-surface-container-lowest/80 backdrop-blur-xl dark:bg-on-surface/80 fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-surface-container-lowest dark:bg-surface-dim flat no shadows">
+<button aria-label="Menu" class="text-primary dark:text-primary-fixed hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">menu</span>
+</button>
+<h1 class="font-headline text-2xl italic font-semibold text-on-surface dark:text-on-primary-container tracking-tight">GutShoes</h1>
+<button aria-label="Shopping Bag" class="text-primary dark:text-primary-fixed hover:text-primary transition-colors duration-300">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">shopping_bag</span>
+</button>
+</header>
+<!-- BottomNavBar SUPPRESSED: This is a linear transactional checkout flow. Contextual suppression applied. -->
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-32">
+<!-- Header & Timer -->
+<div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h2 class="font-headline text-4xl lg:text-5xl font-semibold tracking-tight text-on-surface mb-2">Secure Checkout</h2>
+<p class="font-body text-on-surface-variant max-w-lg leading-relaxed">Review your curated selection and provide delivery details to complete your acquisition.</p>
+</div>
+<div class="bg-surface-container-high px-4 py-2 rounded-full inline-flex items-center gap-2 w-fit self-start md:self-auto">
+<span class="material-symbols-outlined text-tertiary text-sm" style="font-variation-settings: 'FILL' 1;">timer</span>
+<span class="font-label text-xs uppercase tracking-widest text-on-surface-variant font-medium">Reserved for:</span>
+<span class="font-label font-bold text-tertiary" id="countdown-timer">15:00</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+<!-- Left Column: Forms & Selection -->
+<div class="lg:col-span-7 flex flex-col gap-10">
+<!-- Shipping Address -->
+<section>
+<h3 class="font-headline text-2xl mb-6 flex items-center gap-3">
+<span class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label">1</span>
+                        Shipping Coordinates
+                    </h3>
+<div class="bg-surface-container-lowest rounded-xl p-6 sm:p-8 space-y-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">First Name</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="e.g. Julian" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">Last Name</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="e.g. Barnes" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">Street Address</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="Street name, building, apartment number" type="text"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">Province</label>
+<div class="relative">
+<select class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors appearance-none cursor-pointer">
+<option disabled="" selected="" value="">Select Province</option>
+<option value="dki">DKI Jakarta</option>
+<option value="jb">Jawa Barat</option>
+<option value="jt">Jawa Tengah</option>
+<option value="ji">Jawa Timur</option>
+<option value="bt">Banten</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-sm">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">City / Regency</label>
+<div class="relative">
+<select class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors appearance-none cursor-pointer">
+<option disabled="" selected="" value="">Select City</option>
+<option value="js">Jakarta Selatan</option>
+<option value="jp">Jakarta Pusat</option>
+<option value="bdg">Bandung</option>
+<option value="sby">Surabaya</option>
+</select>
+<span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-sm">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">District (Kecamatan)</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="Enter District" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">Postal Code</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="e.g. 12190" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-2">
+<label class="font-label text-[10px] uppercase tracking-widest text-secondary font-semibold">Contact Number</label>
+<input class="w-full bg-surface ghost-border rounded-lg px-4 py-3 font-body text-sm text-on-surface outline-none transition-colors" placeholder="+62 8xx xxxx xxxx" type="tel"/>
+</div>
+</div>
+</section>
+<!-- Courier Selection -->
+<section>
+<h3 class="font-headline text-2xl mb-6 flex items-center gap-3">
+<span class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label">2</span>
+                        Delivery Method
+                    </h3>
+<div class="flex flex-col gap-4">
+<!-- Option 1 -->
+<div class="selectable-card courier-card selected bg-surface-container-lowest rounded-xl p-5 cursor-pointer transition-all duration-300 flex items-center justify-between" onclick="selectCard(this, 'courier-card')">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">local_shipping</span>
+</div>
+<div>
+<h4 class="font-body font-semibold text-on-surface">Standard Courier</h4>
+<p class="font-body text-sm text-on-surface-variant mt-0.5">Estimated delivery: 2-4 business days</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-headline font-semibold text-on-surface tracking-tight">Rp 25.000</span>
+<span class="material-symbols-outlined check-icon text-primary text-xl">check_circle</span>
+</div>
+</div>
+<!-- Option 2 -->
+<div class="selectable-card courier-card bg-surface-container-lowest rounded-xl p-5 cursor-pointer transition-all duration-300 flex items-center justify-between" onclick="selectCard(this, 'courier-card')">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h4 class="font-body font-semibold text-on-surface">Express Delivery</h4>
+<p class="font-body text-sm text-on-surface-variant mt-0.5">Estimated delivery: Next day</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<span class="font-headline font-semibold text-on-surface tracking-tight">Rp 45.000</span>
+<span class="material-symbols-outlined check-icon text-primary text-xl">check_circle</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Payment Method Selection -->
+<section>
+<h3 class="font-headline text-2xl mb-6 flex items-center gap-3">
+<span class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-sm font-label">3</span>
+                        Payment Method
+                    </h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<!-- QRIS -->
+<div class="selectable-card payment-card selected bg-surface-container-lowest rounded-xl p-5 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 min-h-[120px]" onclick="selectCard(this, 'payment-card')">
+<span class="material-symbols-outlined text-3xl text-secondary">qr_code_scanner</span>
+<div>
+<h4 class="font-body font-semibold text-on-surface text-sm">QRIS</h4>
+<p class="font-body text-[11px] text-on-surface-variant mt-1">Scan via banking app</p>
+</div>
+<span class="material-symbols-outlined check-icon text-primary text-lg absolute top-3 right-3">check_circle</span>
+</div>
+<!-- Virtual Account -->
+<div class="selectable-card payment-card bg-surface-container-lowest rounded-xl p-5 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 min-h-[120px]" onclick="selectCard(this, 'payment-card')">
+<span class="material-symbols-outlined text-3xl text-secondary">account_balance</span>
+<div>
+<h4 class="font-body font-semibold text-on-surface text-sm">Virtual Account</h4>
+<p class="font-body text-[11px] text-on-surface-variant mt-1">Direct bank transfer</p>
+</div>
+<span class="material-symbols-outlined check-icon text-primary text-lg absolute top-3 right-3">check_circle</span>
+</div>
+<!-- E-Wallet -->
+<div class="selectable-card payment-card bg-surface-container-lowest rounded-xl p-5 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 min-h-[120px]" onclick="selectCard(this, 'payment-card')">
+<span class="material-symbols-outlined text-3xl text-secondary">account_balance_wallet</span>
+<div>
+<h4 class="font-body font-semibold text-on-surface text-sm">E-Wallet</h4>
+<p class="font-body text-[11px] text-on-surface-variant mt-1">GoPay, OVO, DANA</p>
+</div>
+<span class="material-symbols-outlined check-icon text-primary text-lg absolute top-3 right-3">check_circle</span>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Order Summary (Sticky) -->
+<div class="lg:col-span-5">
+<div class="bg-surface-container-low rounded-2xl p-6 sm:p-8 sticky top-28 flex flex-col gap-8">
+<div>
+<h3 class="font-headline text-2xl mb-6 border-b border-surface-dim pb-4">Order Summary</h3>
+<!-- Items List -->
+<div class="flex flex-col gap-6">
+<!-- Item 1 -->
+<div class="flex gap-4 items-center">
+<div class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="A meticulously lit studio macro shot of a sleek, high-end minimalist leather sneaker in stark white. The shoe rests on an archival grey plinth. Soft, high-key editorial lighting emphasizes the premium grain of the leather. The background is a sophisticated light-mode soft off-white canvas, embodying a curated, digital scholarly aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBszRVYISJp-4B5rYYytjv39my0ULbHJvEL9y-zB9DvXwJm-mfKlCfwcUaTMaHnNahmy2jmemX8lqyaDHUXHc3iAwYxqqTfJ0YngOelRotkYl6WkVRDkULUH5CB4N3aob7GevhY8HF-2i9QQyR0bee7wLXSU2gSSaw2FsxTrNSXVhnZGd2h-lM2hQbyWNb-DsWTM6MmIdcTxwEn17l9LesScseDnx-R62nJ6J4B6x-n40f2QjE0Gj5mWqNWjopRj74c2gxWrjuP9zo"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start gap-2">
+<h4 class="font-body font-medium text-on-surface leading-tight">The Archivist Low-Top</h4>
+<span class="font-headline font-semibold text-on-surface tracking-tight text-right whitespace-nowrap">Rp 1.450.000</span>
+</div>
+<p class="font-label text-xs text-on-surface-variant mt-1 uppercase tracking-wide">Size: 42 • Ivory</p>
+<p class="font-body text-xs text-on-surface-variant mt-1">Qty: 1</p>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="flex gap-4 items-center">
+<div class="w-20 h-20 rounded-lg overflow-hidden bg-surface-container shrink-0">
+<img class="w-full h-full object-cover" data-alt="A meticulously lit studio macro shot of premium shoe care accessories, featuring a wooden bristle brush and a sleek metal tin of wax. They sit elegantly on a minimalist concrete surface. Soft, diffused lighting creates a refined, high-end editorial mood consistent with a modern, curated scholarly brand identity in light mode." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCILiY3S4c2gJh9LhYi70W-d3EzLoVChAQNz6HDKOJ_W91C9rFQRbyB9I3KfIseIckvhlGvTXY_LnIYhAqA_7taQAweqEHRE4RKE2pjqULi-FETusgabYQIwb9Tl-LEgJkLhTKwyVcgyidyyGbnkpWmSDU3p4X1gI15Hc5sm4x_PtJsBk4wgbJaPCOCJg2m2NX9gDqCdpx9I337pYJp1dzEszXcDrQndGR1gWVOwVjlZkt6rD0S1de3GX3J7y89Tyjvs_mfiqE7QUY"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-start gap-2">
+<h4 class="font-body font-medium text-on-surface leading-tight">Essential Care Kit</h4>
+<span class="font-headline font-semibold text-on-surface tracking-tight text-right whitespace-nowrap">Rp 350.000</span>
+</div>
+<p class="font-label text-xs text-on-surface-variant mt-1 uppercase tracking-wide">Standard</p>
+<p class="font-body text-xs text-on-surface-variant mt-1">Qty: 1</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Financial Breakdown -->
+<div class="bg-surface-container-lowest rounded-xl p-5 space-y-3">
+<div class="flex justify-between items-center font-body text-sm text-on-surface-variant">
+<span>Subtotal</span>
+<span class="text-on-surface">Rp 1.800.000</span>
+</div>
+<div class="flex justify-between items-center font-body text-sm text-on-surface-variant">
+<span>Shipping</span>
+<span class="text-on-surface">Rp 25.000</span>
+</div>
+<div class="flex justify-between items-center font-body text-sm text-on-surface-variant">
+<span>Taxes &amp; Duties</span>
+<span class="text-on-surface">Rp 198.000</span>
+</div>
+<div class="pt-4 mt-2 border-t border-surface-dim flex justify-between items-end">
+<span class="font-headline text-lg font-semibold text-on-surface">Total</span>
+<div class="text-right">
+<span class="block font-label text-[10px] text-secondary uppercase tracking-widest mb-1">IDR</span>
+<span class="font-headline text-2xl font-bold text-primary tracking-tight">Rp 2.023.000</span>
+</div>
+</div>
+</div>
+<!-- CTA -->
+<button class="w-full bg-gradient-to-r from-primary to-primary-container text-on-primary font-label uppercase tracking-widest py-4 rounded-xl font-semibold shadow-sm hover:opacity-95 transition-opacity flex justify-center items-center gap-2">
+<span>Pay Now</span>
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">lock</span>
+</button>
+<p class="font-body text-xs text-center text-on-surface-variant mt-2 flex items-center justify-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">shield</span>
+                        Encrypted and secure payment processing.
+                    </p>
+</div>
+</div>
+</div>
+</main>
+<script>
+        // Simple logic to toggle selectable cards (Courier and Payment)
+        function selectCard(clickedElement, groupClass) {
+            // Remove 'selected' class from all elements in the group
+            const cards = document.querySelectorAll(`.${groupClass}`);
+            cards.forEach(card => card.classList.remove('selected'));
+            
+            // Add 'selected' class to the clicked element
+            clickedElement.classList.add('selected');
+        }
+
+        // Countdown Timer Logic
+        const timerDisplay = document.getElementById('countdown-timer');
+        let timeLeft = 15 * 60; // 15 minutes in seconds
+
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            
+            // Add leading zero to seconds
+            if (seconds < 10) {
+                seconds = '0' + seconds;
+            }
+            
+            timerDisplay.textContent = `${minutes}:${seconds}`;
+            
+            if (timeLeft > 0) {
+                timeLeft--;
+            } else {
+                timerDisplay.textContent = "0:00";
+                timerDisplay.classList.remove('text-tertiary');
+                timerDisplay.classList.add('text-error');
+                // Optional: handle expiration logic here
+            }
+        }
+
+        // Initial call and interval
+        updateTimer();
+        setInterval(updateTimer, 1000);
+    </script>
+</body></html>

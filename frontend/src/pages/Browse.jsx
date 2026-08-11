@@ -287,8 +287,9 @@ export default function Browse() {
                     <article
                       key={product.id}
                       onClick={() => navigate(`/product/${product.id}`)}
-                      className="group bg-surface-container-lowest rounded-2xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-outline-variant/20 shadow-sm cursor-pointer"
+                      className="group bg-surface-container-lowest rounded-2xl overflow-hidden hover:border-primary/40 transition-all duration-300 flex flex-col h-full border border-outline-variant/20 shadow-sm cursor-pointer"
                     >
+                      {/* Image Frame */}
                       <div className="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
                         <img 
                           className="object-contain w-full h-full group-hover:scale-105 transition-transform duration-500" 
@@ -296,33 +297,29 @@ export default function Browse() {
                           alt={product.name} 
                         />
                         
-                        {/* Condition Pill */}
+                        {/* Condition Badge */}
                         <div className="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md text-on-surface px-2.5 py-1 rounded-full text-[10px] font-label font-bold uppercase tracking-wider border border-outline-variant/20">
                           {product.condition}
                         </div>
 
-                        {/* Stock badge */}
-                        <div className="absolute bottom-3 left-3 bg-on-surface text-surface text-[10px] font-label font-bold px-2 py-0.5 rounded-md">
-                          Size {product.size} EU
+                        {/* Verified Badge */}
+                        <div className="absolute top-3 right-3 bg-emerald-600 text-white px-2 py-0.5 rounded-full text-[10px] font-label font-bold flex items-center gap-1 shadow-xs">
+                          <span className="material-symbols-outlined text-[12px]">verified</span>
+                          VERIFIED
                         </div>
-
-                        {/* Add to Cart Quick Action */}
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            addToCart(product);
-                          }}
-                          className="absolute bottom-3 right-3 w-9 h-9 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-md hover:scale-110 active:scale-95 transition-transform"
-                          title="Tambah ke Keranjang"
-                        >
-                          <span className="material-symbols-outlined text-lg">add_shopping_bag</span>
-                        </button>
                       </div>
 
+                      {/* Card Content Body */}
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
-                          <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">{product.brand}</span>
-                          <h3 className="font-headline text-base text-on-background group-hover:text-primary transition-colors font-semibold truncate mt-0.5 mb-2">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-label text-[11px] uppercase tracking-wider text-secondary font-bold">{product.brand}</span>
+                            <span className="bg-surface-container-high text-on-surface-variant font-label text-[10px] font-bold px-2 py-0.5 rounded-md">
+                              Size {product.size} EU
+                            </span>
+                          </div>
+
+                          <h3 className="font-headline text-base text-on-background group-hover:text-primary transition-colors font-semibold truncate mb-2">
                             {product.name}
                           </h3>
                         </div>
@@ -333,10 +330,17 @@ export default function Browse() {
                             <p className="font-headline text-base text-primary font-bold">{formatIDR(product.base_price)}</p>
                           </div>
 
-                          <div className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[10px] font-label font-bold border border-emerald-200">
-                            <span className="material-symbols-outlined text-[12px]">verified</span>
-                            VERIFIED
-                          </div>
+                          {/* Icon-Only Add to Cart Button */}
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addToCart(product);
+                            }}
+                            className="w-10 h-10 bg-primary hover:bg-primary-container text-on-primary rounded-xl flex items-center justify-center shadow-xs active:scale-95 transition-all"
+                            title="Tambah ke Keranjang"
+                          >
+                            <span className="material-symbols-outlined text-lg">shopping_bag</span>
+                          </button>
                         </div>
                       </div>
                     </article>

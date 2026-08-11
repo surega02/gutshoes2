@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GutShoes - Product Detail</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Design System Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#5a5f63",
+                        "surface-container-high": "#e9e8e9",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#171c20",
+                        "on-primary-container": "#e7ebff",
+                        "background": "#faf9fa",
+                        "tertiary-fixed": "#f9e37a",
+                        "tertiary-container": "#bfab49",
+                        "outline": "#737784",
+                        "on-primary-fixed-variant": "#00419d",
+                        "primary-container": "#3366cc",
+                        "inverse-primary": "#b1c5ff",
+                        "on-tertiary-fixed-variant": "#524600",
+                        "on-background": "#1b1c1d",
+                        "inverse-on-surface": "#f2f0f1",
+                        "surface-dim": "#dbdadb",
+                        "surface-container": "#efedee",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "primary-fixed": "#d9e2ff",
+                        "on-error-container": "#93000a",
+                        "surface": "#faf9fa",
+                        "primary": "#094cb2",
+                        "inverse-surface": "#303031",
+                        "surface-tint": "#2259bf",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#f5f3f4",
+                        "secondary-fixed": "#dfe3e8",
+                        "surface-bright": "#faf9fa",
+                        "on-secondary-container": "#606569",
+                        "on-surface": "#1b1c1d",
+                        "surface-container-highest": "#e3e2e3",
+                        "primary-fixed-dim": "#b1c5ff",
+                        "tertiary-fixed-dim": "#dcc661",
+                        "on-tertiary-fixed": "#211b00",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#c2c7cc",
+                        "on-secondary-fixed-variant": "#42474b",
+                        "on-primary-fixed": "#001946",
+                        "on-tertiary-container": "#4a3f00",
+                        "tertiary": "#6d5e00",
+                        "surface-variant": "#e3e2e3",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#dfe3e8",
+                        "on-surface-variant": "#434653",
+                        "outline-variant": "#c3c6d5",
+                        "on-primary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Noto Serif", "serif"],
+                        "display": ["Noto Serif", "serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Public Sans", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Hide scrollbar for clean editorial look on horizontal scrolls */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col pb-28">
+<!-- TopAppBar Shared Component -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-xl dark:bg-on-surface/80 bg-surface-container-lowest dark:bg-surface-dim">
+<div class="flex justify-between items-center px-6 h-16 w-full">
+<button class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-300 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20">
+<span class="material-symbols-outlined text-2xl" data-icon="menu">menu</span>
+</button>
+<h1 class="font-headline text-2xl italic font-semibold text-on-surface dark:text-on-primary-container tracking-tight">GutShoes</h1>
+<button class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-300 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low focus:outline-none focus:ring-2 focus:ring-primary/20 relative">
+<span class="material-symbols-outlined text-2xl" data-icon="shopping_bag">shopping_bag</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 bg-tertiary rounded-full"></span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-16 flex flex-col items-center">
+<!-- Hero Section: 360 Viewer Placeholder -->
+<section class="w-full max-w-4xl px-4 py-8 flex flex-col items-center justify-center relative">
+<div class="w-full aspect-square md:aspect-video rounded-3xl bg-surface-container-low relative overflow-hidden flex items-center justify-center group cursor-ew-resize">
+<img class="w-4/5 h-4/5 object-contain transition-transform duration-700 ease-out group-hover:scale-105" data-alt="A pristine, highly detailed studio photograph of a premium, rare vintage sneaker hovering in the center of the frame. The shoe features a mix of soft suede and smooth leather in muted archival tones of cream, deep navy, and subtle gold accents. The lighting is soft, even, and high-key, illuminating the fine stitching and material textures against a seamless, pure white background. The overall aesthetic is minimalist, luxurious, and editorial, resembling a high-end auction catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJ5dOoy_Mriv70TrC1D9-Uis94pvogiQSrxaqC7r6OBAW8p_j8a-HYBcV6oqmTkqYZfo2G3WiFd-UQGOQ9u_YGLy2v4zSW1UegR5ivo4hJlssYOPWSM3Zg1CoOWaOE_xRENzPZPKZS1Dwabfw6_xIBuTpp3ddAI3K1leSKwUmFl7igQTmHAv0t2cij0aKfz7a_f4xXeOrG4L8javFHcxio3ndcqwkx_BgLoBSYTLPqExS-ND0-8XDWv1AcjKhmb5pnC98jTUG6LCI"/>
+<!-- 360 Indicator Overlay -->
+<div class="absolute bottom-6 bg-surface-container-lowest/90 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 shadow-sm text-on-surface">
+<span class="material-symbols-outlined text-xl text-primary" data-icon="360">360</span>
+<span class="font-label text-xs uppercase tracking-widest font-semibold">Drag to Rotate</span>
+</div>
+</div>
+<!-- Thumbnail Gallery (Editorial approach: minimal dots instead of typical e-comm squares) -->
+<div class="flex gap-3 mt-6">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant transition-colors hover:bg-outline-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant transition-colors hover:bg-outline-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant transition-colors hover:bg-outline-variant"></div>
+</div>
+</section>
+<!-- Product Details Container -->
+<section class="w-full max-w-2xl px-6 py-4 flex flex-col gap-8">
+<!-- Header: Title, Condition, Price -->
+<div class="flex flex-col gap-4 text-center items-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-high px-3 py-1 rounded-full text-xs font-label uppercase tracking-widest text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px]" data-icon="verified">verified</span>
+                    Brand New
+                </div>
+<h2 class="font-headline text-4xl md:text-5xl leading-tight text-on-background max-w-lg">
+                    Jordan 1 Retro High OG
+                </h2>
+<p class="font-body text-lg text-on-surface-variant">
+                    "Chicago Lost and Found"
+                </p>
+<div class="font-headline text-3xl text-on-background mt-2">
+                    $485
+                </div>
+</div>
+<!-- Size Selection -->
+<div class="flex flex-col gap-4 mt-4">
+<div class="flex justify-between items-end px-1">
+<h3 class="font-label text-sm uppercase tracking-widest text-on-surface font-semibold">Select Size (US)</h3>
+<button class="font-label text-xs text-primary underline underline-offset-4 hover:text-on-primary-fixed-variant transition-colors">Size Guide</button>
+</div>
+<div class="grid grid-cols-4 md:grid-cols-5 gap-3">
+<!-- Sizes -->
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">7</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">7.5</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">8</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">8.5</button>
+<!-- Selected State -->
+<button class="py-3 rounded-xl bg-primary text-on-primary font-body font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 ring-offset-2 ring-offset-background transition-all transform scale-105">9</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">9.5</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">10</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">10.5</button>
+<!-- Disabled State -->
+<button class="py-3 rounded-xl bg-surface-container-lowest text-outline-variant font-body font-medium opacity-50 cursor-not-allowed" disabled="">11</button>
+<button class="py-3 rounded-xl bg-surface-container-low text-on-surface font-body font-medium hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20">11.5</button>
+</div>
+</div>
+<!-- Verification Section (Archival/Curatorial Vibe) -->
+<div class="mt-8 rounded-2xl bg-surface-container-low p-6 flex flex-col gap-6 relative overflow-hidden">
+<!-- Decorative archival gold accent -->
+<div class="absolute top-0 left-0 w-1 h-full bg-tertiary"></div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-3xl text-tertiary" data-icon="shield_person">shield_person</span>
+<div>
+<h3 class="font-headline text-xl text-on-background">Verified by GutShoes</h3>
+<p class="font-body text-sm text-on-surface-variant mt-1">Multi-point authentication process completed by our experts.</p>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle" data-weight="fill">check_circle</span>
+<span class="font-body text-sm font-medium">Material Analysis</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle" data-weight="fill">check_circle</span>
+<span class="font-body text-sm font-medium">Stitching Precision</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle" data-weight="fill">check_circle</span>
+<span class="font-body text-sm font-medium">Box &amp; Label Specs</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="check_circle" data-weight="fill">check_circle</span>
+<span class="font-body text-sm font-medium">Scent &amp; Glue Test</span>
+</div>
+</div>
+</div>
+<!-- Product Description -->
+<div class="mt-4 pb-8 flex flex-col gap-4">
+<h3 class="font-headline text-xl text-on-background">Curator's Note</h3>
+<p class="font-body text-on-surface-variant leading-relaxed">
+                    The Air Jordan 1 Retro High OG 'Chicago Lost &amp; Found' brings back the iconic colorway with a vintage twist. Designed to look as though it was discovered in a dusty stockroom decades after its release, the shoe features a cracked leather collar, pre-yellowed midsole, and slightly weathered leather overlays. A testament to enduring design, presented in museum-quality condition.
+                </p>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom Action Area (Glassmorphism) -->
+<div class="fixed bottom-0 left-0 w-full z-40 bg-surface-container-lowest/80 backdrop-blur-xl border-t-0 pb-safe pt-4 px-6 md:px-12 flex justify-center items-center shadow-[0_-10px_40px_rgba(0,0,0,0.03)] dark:bg-on-surface/90">
+<div class="w-full max-w-2xl flex items-center justify-between gap-6 pb-6">
+<div class="flex flex-col hidden sm:flex">
+<span class="font-label text-xs uppercase tracking-widest text-on-surface-variant">Total Price</span>
+<span class="font-headline text-2xl text-on-background">$485</span>
+</div>
+<button class="flex-grow sm:flex-grow-0 sm:w-2/3 bg-gradient-to-r from-primary to-primary-container text-on-primary py-4 px-8 rounded-full font-label text-sm uppercase tracking-widest font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-opacity focus:outline-none focus:ring-4 focus:ring-primary/30">
+                Buy Now
+                <span class="material-symbols-outlined text-lg" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

@@ -43,9 +43,9 @@ export default {
         "full": "0.75rem",
       },
       fontFamily: {
-        "headline": ["Noto Serif", "serif"],
-        "display": ["Noto Serif", "serif"],
-        "body": ["Inter", "sans-serif"],
+        "headline": ["Cormorant", "serif"],
+        "display": ["Cormorant", "serif"],
+        "body": ["Montserrat", "sans-serif"],
         "label": ["Public Sans", "sans-serif"],
       },
     },

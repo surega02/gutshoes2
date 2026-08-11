@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GutShoes - Catalog</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,600&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary": "#5a5f63",
+                      "surface-container-high": "#e9e8e9",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed": "#171c20",
+                      "on-primary-container": "#e7ebff",
+                      "background": "#faf9fa",
+                      "tertiary-fixed": "#f9e37a",
+                      "tertiary-container": "#bfab49",
+                      "outline": "#737784",
+                      "on-primary-fixed-variant": "#00419d",
+                      "primary-container": "#3366cc",
+                      "inverse-primary": "#b1c5ff",
+                      "on-tertiary-fixed-variant": "#524600",
+                      "on-background": "#1b1c1d",
+                      "inverse-on-surface": "#f2f0f1",
+                      "surface-dim": "#dbdadb",
+                      "surface-container": "#efedee",
+                      "on-secondary": "#ffffff",
+                      "error-container": "#ffdad6",
+                      "primary-fixed": "#d9e2ff",
+                      "on-error-container": "#93000a",
+                      "surface": "#faf9fa",
+                      "primary": "#094cb2",
+                      "inverse-surface": "#303031",
+                      "surface-tint": "#2259bf",
+                      "on-error": "#ffffff",
+                      "surface-container-low": "#f5f3f4",
+                      "secondary-fixed": "#dfe3e8",
+                      "surface-bright": "#faf9fa",
+                      "on-secondary-container": "#606569",
+                      "on-surface": "#1b1c1d",
+                      "surface-container-highest": "#e3e2e3",
+                      "primary-fixed-dim": "#b1c5ff",
+                      "tertiary-fixed-dim": "#dcc661",
+                      "on-tertiary-fixed": "#211b00",
+                      "error": "#ba1a1a",
+                      "secondary-fixed-dim": "#c2c7cc",
+                      "on-secondary-fixed-variant": "#42474b",
+                      "on-primary-fixed": "#001946",
+                      "on-tertiary-container": "#4a3f00",
+                      "tertiary": "#6d5e00",
+                      "surface-variant": "#e3e2e3",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-container": "#dfe3e8",
+                      "on-surface-variant": "#434653",
+                      "outline-variant": "#c3c6d5",
+                      "on-primary": "#ffffff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {},
+              "fontFamily": {
+                      "headline": [
+                              "Noto Serif"
+                      ],
+                      "display": [
+                              "Noto Serif"
+                      ],
+                      "body": [
+                              "Inter"
+                      ],
+                      "label": [
+                              "Public Sans"
+                      ]
+              },
+              "fontSize": {}
+      },
+          },
+        }
+      </script>
+<style>
+          .material-symbols-outlined {
+            font-variation-settings:
+            'FILL' 0,
+            'wght' 400,
+            'GRAD' 0,
+            'opsz' 24;
+          }
+          .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+          }
+      </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-lowest/80 backdrop-blur-xl dark:bg-on-surface/80 flex justify-between items-center px-6 h-16 shadow-[0_1px_0_0_rgba(0,0,0,0.05)] border-b border-surface-dim">
+<button aria-label="Menu" class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-300 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="font-headline text-2xl italic font-semibold text-on-surface dark:text-on-primary-container tracking-tight">GutShoes</div>
+<button aria-label="Shopping Bag" class="text-on-surface-variant dark:text-outline-variant hover:text-primary transition-colors duration-300 flex items-center justify-center p-2 rounded-full hover:bg-surface-container-low">
+<span class="material-symbols-outlined">shopping_bag</span>
+</button>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-24 pb-32 px-6 md:px-12 max-w-7xl mx-auto w-full">
+<!-- Header & Filters -->
+<div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div>
+<h1 class="font-headline text-4xl text-on-surface mb-2">Curated Collection</h1>
+<p class="font-body text-on-surface-variant max-w-xl">Discover rare and verified sneakers from our global archival vault.</p>
+</div>
+<div class="flex gap-3 flex-wrap">
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-highest text-on-surface rounded-full font-label text-sm hover:bg-surface-dim transition-colors">
+<span>Brand</span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-highest text-on-surface rounded-full font-label text-sm hover:bg-surface-dim transition-colors">
+<span>Size</span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+<button class="flex items-center gap-2 px-4 py-2 bg-surface-container-highest text-on-surface rounded-full font-label text-sm hover:bg-surface-dim transition-colors">
+<span>Condition</span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid Catalog -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+<!-- Item 1 -->
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-surface-variant shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)]">
+<div class="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+<img class="object-contain w-full h-full mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A pristine, high-end studio shot of a classic vintage high-top sneaker. The shoe features premium off-white leather with subtle blue accents. The lighting is soft and directional, highlighting the texture of the materials against a pure white background. The aesthetic is clean, luxurious, and highly curated, fitting a premium digital catalog." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkgFjy84IRVdikkszkvoj67rNNmQ7z6x-NsPQ3yFzagX0zU_vYGcHrlkortEPP7Olqr-FnTU1kSERmjjWhhNKNUaiS_7OxGrq7xj-Ma-D4IixFGpCuC4PcPHB61uSzz3EhMDX2g57vCFgh2PlSOYCIMcdC4t9DkB8eRBZGt-E6MY3OgN4Es9QqU44zQwb0XIu4PEgSnSq-4FzALipEjGEbBmnV34hhgcM2yYcY9NQ1ywYfX0lxUNo78dVR6ED5Kl47wDUTUfPJW5w"/>
+<div class="absolute top-4 right-4 bg-surface-container-lowest/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined filled text-tertiary text-[14px]">verified</span>
+<span class="font-label text-xs font-semibold text-on-surface uppercase tracking-wider">Verified</span>
+</div>
+</div>
+<div class="p-5 flex flex-col flex-grow justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">Heritage</span>
+<span class="font-body font-medium text-on-surface">$1,250</span>
+</div>
+<h3 class="font-headline text-lg leading-tight text-on-surface mb-1">Air Vintage High '85</h3>
+<p class="font-body text-sm text-on-surface-variant">Size US 10 • Deadstock</p>
+</div>
+</div>
+</article>
+<!-- Item 2 -->
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-surface-variant shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)]">
+<div class="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+<img class="object-contain w-full h-full mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A meticulously styled product photograph of a modern, chunky athletic sneaker. The design incorporates layers of grey suede and technical mesh. Soft, diffused lighting casts a gentle shadow beneath the shoe on a clean, light grey studio floor. The composition emphasizes the intricate paneling and premium build quality of the footwear." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCC3yX2nKnYwwlfwfmoaNvTeTXtSYwWjyl0CR-ryvRUwiFSEIBKQc8kPSsr4kblYPO_XJjpDm8TVAbbFVfJ5AytZ0QxlCZgqEZhDSYRgKH52aanO7Z_b4DxpGUNvvNh1PsaJ6w8vxsOpKRRkONzALX8Rsu_8iBydIt4YhUQc0Mm-Xi71f2UYpVMpKRAkmIHFn-eN1m-_K1ZgW4giXTrXi4gUE2VDdv3K8H6l5VyVpFi-k9PJZsELndZcOKigUkAbqPjuxnyCY4jEL0"/>
+<div class="absolute top-4 right-4 bg-surface-container-lowest/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined filled text-tertiary text-[14px]">verified</span>
+<span class="font-label text-xs font-semibold text-on-surface uppercase tracking-wider">Verified</span>
+</div>
+</div>
+<div class="p-5 flex flex-col flex-grow justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">Runner</span>
+<span class="font-body font-medium text-on-surface">$420</span>
+</div>
+<h3 class="font-headline text-lg leading-tight text-on-surface mb-1">Tech Strider V3</h3>
+<p class="font-body text-sm text-on-surface-variant">Size US 9 • Excellent</p>
+</div>
+</div>
+</article>
+<!-- Item 3 -->
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-surface-variant shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)]">
+<div class="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+<img class="object-contain w-full h-full mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="An elegant, minimalist low-profile sneaker shot from a slightly elevated angle. The shoe is constructed from smooth, rich brown leather with tonal stitching. The background is a seamless, soft ecru tone, creating a sophisticated and warm atmosphere. The lighting is pristine, emphasizing the luxurious sheen of the premium leather upper." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMNJgXYb03imNj4Awq4Dw7VXzxnnv1mgYsTZfD7_DkY_TKDv0F-zhg5TuHKNjL6XAzWyV_CJyR71qwdqhMWDLOvyQCpkLzbcx8rbenHS40Q91dk69nnpflHUF9ELsRRLlfQwSJnjPqKhX_nkUmVjQ4jC9XGxzAbW9gQHDF52bfwyiuPTFYMMxpsC95tV5Z2zuyCexZeukAwo4yky99ZSK78Q3QJwJzP0qrrCRCISGB3M1BlBr27ja0ifXj0WoEDBmgzbxJB-7lxUo"/>
+<div class="absolute top-4 right-4 bg-surface-container-lowest/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined filled text-tertiary text-[14px]">verified</span>
+<span class="font-label text-xs font-semibold text-on-surface uppercase tracking-wider">Verified</span>
+</div>
+</div>
+<div class="p-5 flex flex-col flex-grow justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">Artisan</span>
+<span class="font-body font-medium text-on-surface">$890</span>
+</div>
+<h3 class="font-headline text-lg leading-tight text-on-surface mb-1">Moc Low Cacao</h3>
+<p class="font-body text-sm text-on-surface-variant">Size US 11 • Very Good</p>
+</div>
+</div>
+</article>
+<!-- Item 4 -->
+<article class="group bg-surface-container-lowest rounded-xl overflow-hidden hover:bg-surface-container-low transition-colors duration-300 flex flex-col h-full border border-surface-variant shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)]">
+<div class="relative aspect-square p-6 bg-surface-container flex items-center justify-center overflow-hidden">
+<img class="object-contain w-full h-full mix-blend-multiply group-hover:scale-105 transition-transform duration-500" data-alt="A striking futuristic sneaker design captured in a clean studio setting. The footwear features aggressive, geometric sculpting and an all-black colorway with subtle reflective silver details. The stark, high-key lighting contrasts sharply with the dark shoe, presenting it as an object of high fashion and technical innovation on a white backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCMgELyqs_z03DxloroGWD4q2im5ZwTnd7AI_8mQ5PbdNq-QXgDjwehYnaalWYxZDe6D-74h7YpN_xtfsk0NCkFad89TIWoCCXbB9SmcKtKOrP1HNQZtw2GTf7CrTuAd8Y3PhM8Ankb5oDa8S3q0aZHm88zDgGZUa1a4_SHTs9wID4R43m19aLdmhBSeiDpS0JNU871KFv3XST4cQOtirzB4UT2ysR52G5YhFExo-bKCbyVU8ORnkDivywXTf7qQVXeCqYMJINcwU"/>
+<div class="absolute top-4 right-4 bg-surface-container-lowest/90 backdrop-blur-sm px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined filled text-tertiary text-[14px]">verified</span>
+<span class="font-label text-xs font-semibold text-on-surface uppercase tracking-wider">Verified</span>
+</div>
+</div>
+<div class="p-5 flex flex-col flex-grow justify-between">
+<div>
+<div class="flex justify-between items-start mb-2">
+<span class="font-label text-xs text-on-surface-variant uppercase tracking-widest">Avant-Garde</span>
+<span class="font-body font-medium text-on-surface">$1,450</span>
+</div>
+<h3 class="font-headline text-lg leading-tight text-on-surface mb-1">Shadow Form X</h3>
+<p class="font-body text-sm text-on-surface-variant">Size US 8.5 • Deadstock</p>
+</div>
+</div>
+</article>
+</div>
+<div class="mt-16 flex justify-center">
+<button class="bg-surface-container-high text-primary px-8 py-3 rounded-full font-label font-semibold tracking-wide hover:bg-surface-dim transition-colors">Load More Archive</button>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center pt-2 pb-6 px-4 bg-surface-container-lowest/90 backdrop-blur-md dark:bg-surface-container-high/90 rounded-t-full shadow-[0_-4px_24px_rgba(0,0,0,0.05)]">
+<button class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-on-secondary-fixed-variant rounded-full p-2 w-16 h-16 transition-colors">
+<span class="material-symbols-outlined mb-1">home</span>
+<span class="font-label text-[10px] tracking-widest uppercase">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-primary dark:text-primary-fixed font-bold hover:bg-surface-container dark:hover:bg-on-secondary-fixed-variant rounded-full p-2 w-16 h-16 scale-95 transition-all">
+<span class="material-symbols-outlined filled mb-1">search</span>
+<span class="font-label text-[10px] tracking-widest uppercase">Browse</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-on-secondary-fixed-variant rounded-full p-2 w-16 h-16 transition-colors">
+<span class="material-symbols-outlined mb-1">package_2</span>
+<span class="font-label text-[10px] tracking-widest uppercase">Orders</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-on-secondary-fixed-variant rounded-full p-2 w-16 h-16 transition-colors">
+<span class="material-symbols-outlined mb-1">person</span>
+<span class="font-label text-[10px] tracking-widest uppercase">Account</span>
+</button>
+</nav>
+</body></html>
